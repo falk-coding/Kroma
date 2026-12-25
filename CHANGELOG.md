@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 1.7.1 – 2026-12-25
+
+- CrazyGames i två byggen: `build:crazygames` för Basic Launch (utan reklam, ledtrådar är fria) och `build:crazygames-full` för Full Launch
+- Portalens ljud av-knapp går före spelets inställning, nya spelare hamnar direkt på bana 1 och delad text saknar länk
+- Rättat: sidan gick att rulla en pixel
+- `scripts/smoke-crazygames.mjs` spelar båda byggena i en ram mot en låtsas-SDK, i portalens fönsterstorlekar
+
 ## 1.7.0 – 2026-12-25
 
 - **Fem nya teman: Jul, Under ytan, Lava, Godis och Galax.** Egna former och levande bakgrund (snö, bubblor, glöd, strössel, stjärnor)

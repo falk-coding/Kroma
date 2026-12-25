@@ -1,5 +1,5 @@
 import { newProgress, START_HINTS, type Progress } from '../game/progress.ts';
-import { createAds, type AdsAdapter, type RewardedPlacement } from '../monetization/ads.ts';
+import { createAds, onPortal, type AdsAdapter, type RewardedPlacement } from '../monetization/ads.ts';
 import { createShop, EntitlementService } from '../monetization/entitlements.ts';
 import { mayShowInterstitial, newAdState, onAdShown, onSolved, type AdState } from '../monetization/policy.ts';
 import { Backdrop } from '../render/backdrop.ts';
@@ -9,6 +9,7 @@ import { load, save } from '../storage/store.ts';
 import { toast } from './dom.ts';
 import { detectLang, setLang, t, type Lang } from './i18n.ts';
 import { titleScreen } from './title.ts';
+import { playJourney } from './game.ts';
 
 export interface Settings {
   sound: boolean;
@@ -33,6 +34,8 @@ export class App {
   readonly progress: Progress = load('progress', newProgress());
   readonly settings: Settings;
   readonly sound = new Sound();
+  /** Muted by the portal around the game. */
+  private muted = false;
   private backdrop = new Backdrop();
   readonly pro: EntitlementService;
   ads!: AdsAdapter;
@@ -45,7 +48,12 @@ export class App {
     app.ads = await createAds(import.meta.env.VITE_ADS ?? 'none', () => ({
       title: t.adTitle, body: t.adBody, reward: t.adReward, skip: t.adSkip, close: t.adClose,
     }));
+    app.ads.onMute?.((muted) => {
+      app.muted = muted;
+      app.applySound();
+    });
     app.home();
+    if (onPortal() && !app.progress.stars.length) playJourney(app, 1);
   }
 
   private constructor(root: HTMLElement) {
@@ -84,8 +92,11 @@ export class App {
     save('settings', this.settings);
     applyTheme(this.theme);
     this.backdrop.show(this.theme);
-    this.sound.configure(this.settings.sound, this.settings.music);
+    this.applySound();
     this.screen?.refresh?.();
+  }
+  private applySound(): void {
+    this.sound.configure(this.settings.sound && !this.muted, this.settings.music && !this.muted);
   }
 
   changeLang(l: Lang): void {

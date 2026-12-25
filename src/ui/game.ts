@@ -7,6 +7,7 @@ import { unitCells, type Puzzle, type Unit } from '../game/rules.ts';
 import { CROSS, Session, STONE } from '../game/session.ts';
 import { BLEED, BoardView } from '../render/board.ts';
 import { THEMES } from '../render/themes.ts';
+import { onPortal } from '../monetization/ads.ts';
 import type { App, Screen } from './app.ts';
 import { button, dialog, h, icon, say, stars, toast } from './dom.ts';
 import { clock, t } from './i18n.ts';
@@ -529,7 +530,7 @@ function gameScreen(app: App, round: Round): Screen {
   }
 
   async function share(): Promise<void> {
-    const url = location.protocol.startsWith('http') ? `\n${location.origin}${location.pathname}` : '';
+    const url = location.protocol.startsWith('http') && !onPortal() ? `\n${location.origin}${location.pathname}` : '';
     const text = `piqi-niqi ${dailyNumber(round.date!)}  ${n}×${n}\n${'⭐'.repeat(s.stars)}  ${clock(s.ms)}${url}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {

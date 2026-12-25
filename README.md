@@ -17,7 +17,8 @@ npm run build        # skarpt bygge till dist/
 | Kommando | Annonser | Pro | Används till |
 |---|---|---|---|
 | `npm run build` | Inga. Belöningar ges direkt | Dolt tills butiken är inkopplad | itch.io, egen sajt |
-| `npm run build:crazygames` | CrazyGames SDK | Dolt | CrazyGames |
+| `npm run build:crazygames` | Inga. Belöningar ges direkt | Dolt | CrazyGames, Basic Launch |
+| `npm run build:crazygames-full` | CrazyGames SDK | Dolt | CrazyGames, Full Launch |
 | `npm run build:demo` | Låtsas | Låtsas | Visa och testa flödet |
 
 `npm run e2e` spelar igenom demobygget i en riktig webbläsare (kräver Playwright, kör `build:demo` först).
@@ -45,7 +46,7 @@ dagspussel. Ett test slår larm om det händer.
 4. Storlek 1000×720, bocka i *Mobile friendly* och *Fullscreen button*.
 
 ### CrazyGames
-1. `npm run build:crazygames`
+1. `npm run build:crazygames` till Basic Launch, där reklam är avstängd. `npm run build:crazygames-full` när de bjuder in till Full Launch.
 2. Ladda upp innehållet i `dist/` i [utvecklarportalen](https://developer.crazygames.com/) och testa i deras QA-verktyg.
 
 SDK:n finns i `src/monetization/crazygames.ts`. Den är skriven efter dokumentationen för v3 men **inte körd mot deras miljö**.
