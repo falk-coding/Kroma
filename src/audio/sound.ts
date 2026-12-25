@@ -162,7 +162,7 @@ export class Sound {
   }
   /** 0..1. The music opens up as the board fills. */
   warmth(v: number): void {
-    if (this.ctx) this.droneFilter.frequency.setTargetAtTime(620 + v * 700, this.ctx.currentTime, 0.8);
+    if (this.ctx) this.droneFilter.frequency.setTargetAtTime(430 + v * 450, this.ctx.currentTime, 0.8);
   }
 
   // ---- Building blocks
@@ -263,7 +263,12 @@ export class Sound {
     limiter.connect(ctx.destination);
     this.master = ctx.createGain();
     this.master.gain.value = 0.95;
-    this.master.connect(limiter);
+    // Takes the edge off everything: felt rather than glass
+    const soft = ctx.createBiquadFilter();
+    soft.type = 'lowpass';
+    soft.frequency.value = 2400;
+    soft.Q.value = -3;
+    this.master.connect(soft).connect(limiter);
     this.sfx = ctx.createGain();
     this.sfx.gain.value = this.on ? 1 : 0;
     this.sfx.connect(this.master);
@@ -309,14 +314,14 @@ export class Sound {
     };
     const f = (this.droneFilter = ctx.createBiquadFilter());
     f.type = 'lowpass';
-    f.frequency.value = 620;
+    f.frequency.value = 430;
     f.Q.value = 5;
     f.connect(this.music);
     // The cutoff sweeps in cents, so it moves evenly to the ear. The third LFO bends the speed of the first:
     // the sweep wanders and never repeats itself.
-    const sweep = lfo(0.042, 1050, f.detune);
-    lfo(0.0131, 650, f.detune);
-    lfo(0.0077, 0.018, sweep.frequency);
+    const sweep = lfo(0.021, 1050, f.detune);
+    lfo(0.0066, 650, f.detune);
+    lfo(0.0039, 0.009, sweep.frequency);
 
     // Bass that never moves
     const bass: [freq: number, type: OscillatorType, gain: number, rate: number][] = [

@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 1.3.1 – 2026-12-25
+
+- Hälften så snabba filtersvep och dovare klang i både musik och effekter
+
 ## 1.3.0 – 2026-12-25
 
 - **Musik:** långsamma, vandrande filtersvep, ackord som byts över tid och stämmor som rör sig i sidled

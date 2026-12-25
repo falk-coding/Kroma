@@ -94,7 +94,7 @@ Mörkt läge är gratis eftersom det är en tillgänglighetsfråga, inte en bel�
 Allt syntas i Web Audio, i D dorisk. Musiken är släkt med Skarv: en andande matta, vind och glesa klockor, men med ljusare
 mellanregister så att den hörs i en telefonhögtalare.
 
-- **Filtersvep:** ett lågpassfilter styrs av två långsamma LFO:er (cirka 24 och 76 sekunder). En tredje böjer farten på den första, så
+- **Filtersvep:** ett lågpassfilter styrs av två långsamma LFO:er (cirka 48 och 150 sekunder). En tredje böjer farten på den första, så
   svepet vandrar i stället för att upprepa sig. Filtret öppnas också lite när brädet fylls.
 - **Ackord:** var 17:e sekund byter mattan ackord, en stämma i taget, över en bas som ligger still. Den återvänder ofta till Dm7.
 - **Effekter i ackordet:** tonerna när man lägger en sten, kryssar eller får en ledtråd tas ur ackordet som spelas just då
