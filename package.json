@@ -1,0 +1,27 @@
+{
+  "name": "kroma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kroma: a cosy logic puzzle about colour and form.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "build:crazygames": "tsc --noEmit && vite build --mode crazygames",
+    "preview": "vite preview",
+    "bake": "node scripts/bake-journey.ts",
+    "e2e": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1"
+  }
+}
