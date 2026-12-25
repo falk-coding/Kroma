@@ -140,4 +140,4 @@ en licens direkt.
 - Framsteg sparas också lokalt och följer inte med mellan enheter.
 
 ## Rättigheter
-Koden saknar öppen licens (`UNLICENSED`): alla rättigheter förbehållna. Typsnittet Familjen Grotesk har SIL Open Font License.
+Koden saknar öppen licens (`UNLICENSED`): alla rättigheter förbehållna. Typsnitten Titan One och Grandstander har SIL Open Font License.

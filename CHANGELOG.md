@@ -1,5 +1,17 @@
 # Ändringslogg
 
+## 1.1.0 – 2026-12-25
+
+Efter första speltestet.
+
+- **Ljud:** startar nu när fingret lyfts i stället för när det sätts ned, startar om sig självt om det fastnat och ska höras även
+  med iPhonens ljudlös-knapp på. Följden är att spelet kan pausa musik från andra appar. Felet gick inte att återskapa i Chromium
+- **Musik** i samma anda som Skarv, på från start. Högtalarknapp på titelskärmen
+- **Utseende:** nytt typsnitt, mättade bakgrunder, tjocka knappar, ikoner i stället för meningar
+- **Brädet:** hela rutan bär färgen, ingen symbol i tomma rutor. Uteslutna rutor trycks ned
+- **Kryss:** stort eget verktyg bredvid stenen, och bana 2 lär ut det
+- Rensa ligger i pausmenyn
+
 ## 1.0.0 – 2026-12-25
 
 Första kompletta versionen.

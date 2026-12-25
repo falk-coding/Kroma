@@ -4,7 +4,7 @@ import type { App, Settings } from './app.ts';
 import { button, dialog, h, icon, segmented, toast } from './dom.ts';
 import { clock, lang, t } from './i18n.ts';
 
-function toggle(app: App, key: 'sound' | 'music' | 'haptics' | 'autoCross' | 'bold', label: string, note?: string): HTMLElement {
+function toggle(app: App, key: 'sound' | 'music' | 'haptics' | 'autoCross' | 'bold', label: string): HTMLElement {
   const input = h('input', { type: 'checkbox', role: 'switch' });
   input.checked = app.settings[key];
   input.onchange = () => {
@@ -13,7 +13,7 @@ function toggle(app: App, key: 'sound' | 'music' | 'haptics' | 'autoCross' | 'bo
     app.sound.unlock();
     app.sound.ui();
   };
-  return h('label', { class: 'toggle' }, h('span', {}, label, note && h('small', {}, note)), input);
+  return h('label', { class: 'toggle' }, h('span', {}, label), input);
 }
 
 export function settingsDialog(app: App, onclose?: () => void): void {
@@ -21,8 +21,8 @@ export function settingsDialog(app: App, onclose?: () => void): void {
     toggle(app, 'sound', t.sound),
     toggle(app, 'music', t.music),
     'vibrate' in navigator && toggle(app, 'haptics', t.haptics),
-    toggle(app, 'autoCross', t.autoCross, t.autoCrossNote),
-    toggle(app, 'bold', t.bold, t.boldNote),
+    toggle(app, 'autoCross', t.autoCross),
+    toggle(app, 'bold', t.bold),
     h('div', { class: 'toggle' }, h('span', {}, t.language),
       segmented(t.language, [{ value: 'sv', label: 'Svenska' }, { value: 'en', label: 'English' }], lang, (l) => {
         if (l === lang) return;
@@ -30,7 +30,7 @@ export function settingsDialog(app: App, onclose?: () => void): void {
         app.changeLang(l);
         settingsDialog(app);
       })),
-    app.pro.isPro && h('div', { class: 'toggle' }, h('span', {}, t.proOwned), button('quiet', t.revoke, () => {
+    app.pro.isPro && h('div', { class: 'toggle' }, h('span', {}, t.proOn), button('small', t.revoke, () => {
       app.pro.revoke();
       d.close();
       app.reload();
@@ -80,10 +80,10 @@ export function statsDialog(app: App): void {
     h('dl', { class: 'stats' },
       row(t.solved, String(total)), row(t.perfects, String(stats.perfect)),
       row(t.bestStreak, String(daily.streak.best)), row(t.totalTime, clock(stats.ms))),
-    h('h3', {}, t.bestTimes),
+    best.length > 0 && h('h3', {}, t.bestTimes),
     best.length
       ? h('dl', { class: 'stats' }, ...best.map(([n, ms]) => row(`${n}×${n}`, clock(ms))))
-      : h('p', { class: 'muted' }, t.noTimes),
+      : false,
   ], { closeLabel: t.close });
 }
 
@@ -92,9 +92,9 @@ export function themesDialog(app: App): void {
   const draw = () =>
     list.replaceChildren(...THEMES.map((th) => {
       const has = app.has(th), on = app.theme.id === th.id;
-      const note = on ? t.chosen : has ? '' : th.unlock.by === 'levels' ? t.unlockLevels(th.unlock.n) : th.unlock.by === 'streak' ? t.unlockStreak(th.unlock.n) : '';
-      const swatch = h('span', { class: 'swatch', html: [0, 1, 2, 3, 5].map((i) => shapeSvg(th.shapes[i].d, th.glaze[i], th.shapes[i].detail)).join('') });
-      swatch.style.background = th.panel;
+      const note = has ? '' : th.unlock.by === 'levels' ? t.unlockLevels(th.unlock.n) : th.unlock.by === 'streak' ? t.unlockStreak(th.unlock.n) : '';
+      const swatch = h('span', { class: 'swatch', html: [0, 1, 3].map((i) => shapeSvg(th.shapes[i].d, th.glaze[i], th.shapes[i].detail)).join('') });
+      swatch.style.background = th.bg;
       return h('button', {
         type: 'button', class: 'theme', 'aria-pressed': String(on), 'aria-disabled': String(!has),
         onclick: () => {
@@ -114,7 +114,7 @@ export function themesDialog(app: App): void {
 export function proDialog(app: App): void {
   const finish = () => {
     document.querySelectorAll('dialog').forEach((x) => x.close());
-    toast(t.proThanks);
+    toast(t.proOn);
     app.sound.win([0, 2, 4], 0.1);
     app.reload();
   };
@@ -132,15 +132,14 @@ export function proDialog(app: App): void {
   } }, key, h('button', { class: 'btn', type: 'submit' }, t.activate), err);
   form.hidden = true;
   const { theme } = app;
-  dialog('pro', t.proTitle, [
+  dialog('pro', 'Kroma Pro', [
     h('div', { class: 'pro-stones', html: [3, 1, 2, 0, 4].map((i) => shapeSvg(theme.shapes[i].d, theme.glaze[i])).join('') }),
     h('ul', {}, ...t.proPoints.map((p) => h('li', {}, p))),
-    h('p', { class: 'muted' }, t.proOnce),
     h('div', { class: 'actions' },
-      button('primary', t.buy, async () => {
+      button('primary big', t.buy, async () => {
         if (await app.pro.buy()) finish();
         else form.hidden = false;
-      }),
+      }, { icon: icon.crown }),
       button('quiet', t.haveKey, () => {
         form.hidden = false;
         key.focus();

@@ -1,6 +1,6 @@
-import { addDays, dailyNumber, dailyPuzzle, dailySize, dateKey, liveStreak, weekday } from '../game/daily.ts';
+import { addDays, dailyNumber, dailyPuzzle, dateKey, liveStreak, weekday } from '../game/daily.ts';
 import { generate } from '../game/generator.ts';
-import { BAKED_LEVELS, LEVELS_PER_CHAPTER } from '../game/journey.ts';
+import { BAKED_LEVELS } from '../game/journey.ts';
 import { nextLevel, type Difficulty } from '../game/progress.ts';
 import type { Puzzle } from '../game/rules.ts';
 import { BoardView } from '../render/board.ts';
@@ -11,7 +11,7 @@ import { playDaily, playJourney, playZen, zenKey } from './game.ts';
 import { clock, lang, t } from './i18n.ts';
 
 export function topbar(app: App, title: string, ...right: (HTMLElement | false)[]): HTMLElement {
-  return h('header', { class: 'topbar' }, button('quiet square', '', () => app.home(), { icon: icon.back, aria: t.back }), h('h1', {}, title), ...right);
+  return h('header', { class: 'topbar' }, button('round', '', () => app.home(), { icon: icon.back, aria: t.back }), h('h1', {}, title), ...right);
 }
 
 export function journeyScreen(app: App): Screen {
@@ -28,17 +28,14 @@ export function journeyScreen(app: App): Screen {
         'aria-label': `${t.level(n)}${s ? `, ${t.starsOf(s)}` : state === 'locked' ? `, ${t.locked}` : ''}`,
         onclick: () => playJourney(app, n),
       },
-      h('span', { class: 'level-stone', html: s ? shapeSvg(theme.shapes[f].d, theme.glaze[f]) : '' }, !s && String(n)),
-      s ? h('span', { class: 'level-no' }, String(n), stars(s)) : false,
+      h('span', { class: 'level-stone', html: s ? shapeSvg(theme.shapes[f].d, theme.glaze[f], theme.shapes[f].detail) : '' }, h('b', {}, String(n))),
+      s ? stars(s) : false,
     );
   };
   const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => cell(a + i));
-  const sections = t.chapters.map((name, c) =>
-    h('section', {}, h('h2', {}, name), h('div', { class: 'levels' }, ...range(c * LEVELS_PER_CHAPTER + 1, (c + 1) * LEVELS_PER_CHAPTER))),
-  );
-  if (next > BAKED_LEVELS)
-    sections.push(h('section', {}, h('h2', {}, t.beyond), h('div', { class: 'levels' }, ...range(Math.max(BAKED_LEVELS + 1, next - 59), next + 4))));
-  const el = h('main', { class: 'page' }, topbar(app, t.journey), ...sections);
+  const last = next > BAKED_LEVELS ? next + 9 : BAKED_LEVELS;
+  const first = Math.max(1, Math.min(next - 240, last - 299)); // far into the endless part, only draw what's near
+  const el = h('main', { class: 'page' }, topbar(app, t.journey), h('div', { class: 'levels' }, ...range(first, last)));
   requestAnimationFrame(() => el.querySelector('.level.now')?.scrollIntoView({ block: 'center' }));
   return { el };
 }
@@ -63,14 +60,14 @@ export function dailyScreen(app: App): Screen {
 
   const open = async (key: string) => {
     if (app.pro.isPro || unlocked.includes(key) || done[key] || app.progress.sessions[`d:${key}`] || app.ads.kind === 'none') return playDaily(app, key);
-    const d = dialog('', fmt(key, { weekday: 'long', day: 'numeric', month: 'long' }), [
+    const d = dialog('', fmt(key, { day: 'numeric', month: 'long' }), [
       h('div', { class: 'actions' }, button('primary', t.unlockAd, async () => {
         d.close();
         if (!(await app.reward('archive'))) return;
         unlocked.push(key);
         app.saveProgress();
         playDaily(app, key);
-      })),
+      }, { icon: icon.ad })),
     ], { closeLabel: t.close });
   };
 
@@ -80,7 +77,7 @@ export function dailyScreen(app: App): Screen {
   const el = h(
     'main',
     { class: 'page' },
-    topbar(app, t.daily, alive > 0 && h('span', { class: 'streak' }, t.streak(alive))),
+    topbar(app, t.daily, alive > 0 && h('span', { class: 'streak', role: 'img', 'aria-label': t.streak(alive), html: icon.star }, String(alive))),
     h(
       'section',
       { class: 'feature' },
@@ -88,12 +85,11 @@ export function dailyScreen(app: App): Screen {
       h(
         'div',
         {},
-        h('h2', {}, fmt(today, { weekday: 'long', day: 'numeric', month: 'long' })),
-        h('p', { class: 'muted' }, `${t.dailyNo(dailyNumber(today))}, ${dailySize(today)}×${dailySize(today)}`),
-        now ? h('p', { class: 'result' }, stars(now.stars), clock(now.ms)) : button('primary', app.progress.sessions[`d:${today}`] ? t.continue : t.play, () => playDaily(app, today)),
+        h('h2', {}, fmt(today, { day: 'numeric', month: 'long' })),
+        now ? h('p', { class: 'result' }, stars(now.stars), clock(now.ms)) : button('primary play', '', () => playDaily(app, today), { icon: icon.play, aria: t.play }),
       ),
     ),
-    h('section', {}, h('h2', {}, t.archive), h('p', { class: 'muted' }, t.archiveNote),
+    h('section', {},
       h('div', { class: 'calendar' }, ...days.map((key, i) => {
         const r = done[key];
         const f = (dailyNumber(key) * 4) % 9;
@@ -115,7 +111,7 @@ export const zenPuzzle = (z: { size: number; difficulty: Difficulty; seed: numbe
 export function zenScreen(app: App): Screen {
   const z = app.progress.zen;
   const pv = preview(app);
-  const resume = button('', t.resume, () => playZen(app));
+  const resume = button('primary play', '', () => playZen(app), { icon: icon.play, aria: t.continue });
   const update = () => {
     pv.show(zenPuzzle(z));
     resume.hidden = !app.progress.sessions[zenKey(z)];
@@ -130,9 +126,7 @@ export function zenScreen(app: App): Screen {
     { class: 'page zen' },
     topbar(app, t.zen),
     pv.canvas,
-    h('h2', {}, t.size),
-    segmented(t.size, [5, 6, 7, 8, 9].map((n) => ({ value: n, label: `${n}×${n}` })), z.size, (n) => ((z.size = n), update())),
-    h('h2', {}, t.difficulty),
+    segmented(t.size, [5, 6, 7, 8, 9].map((n) => ({ value: n, label: String(n) })), z.size, (n) => ((z.size = n), update())),
     segmented(t.difficulty, (['easy', 'medium', 'hard'] as const).map((d) => ({ value: d, label: t[d] })), z.difficulty, (d) => ((z.difficulty = d), update())),
     h('div', { class: 'actions' }, resume, button('primary', t.newPuzzle, fresh)),
   );

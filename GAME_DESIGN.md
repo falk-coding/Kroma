@@ -17,9 +17,11 @@ Banan är löst när N stenar ligger på brädet utan regelbrott.
 svårläst på mobil. Med en sten per fält blir varje beslut binärt (sten eller inte), vilket ger flyt med en tumme. Formen följer
 fältet, så färg är aldrig den enda ledtråden.
 
-## Bärande idé: fröet
-Varje tom ruta visar fältets form som ett litet **frö** nedtryckt i leran. När man lägger en sten växer fröet till en glaserad
-keramikbricka. När rutan utesluts ersätts fröet av ett kryss. Fröna gör brädet läsbart helt utan färgseende.
+## Bärande idé: lerplattor
+Varje tom ruta är en upphöjd platta i fältets färg. Kryssar man den trycks den ned. Lägger man en sten ligger den kvar som glaserad
+keramik i fältets form. Man ser direkt vad som är öppet, uteslutet och klart, utan symboler i varje ruta.
+
+Inställningen **Visa former** trycker fältets form i varje öppen ruta, för den som inte kan gå på färg.
 
 ## Lösbar utan gissning
 Två oberoende kontroller på varje bana:
@@ -63,8 +65,8 @@ En sten som syns krocka med en annan studsar bara tillbaka: feltryck kostar aldr
 - Tangentbord: pilar, Mellanslag/Enter = sten, X = kryss, Z = ångra, H = ledtråd, Esc = paus.
 
 ## Handledning
-Bana 1 (4×4): en puls visar nästa logiska ruta. Bana 2: pulsen kommer först efter några sekunders stillhet. Tre små bilder
-visar reglerna. Inga ord.
+Bana 1 (4×4): en puls visar nästa ruta och tre små bilder visar reglerna. Bana 2 öppnar med rutor som måste uteslutas: pulsen pekar
+först på kryssverktyget, sedan på rutan. Inga ord.
 
 ## Ekonomi
 - 5 ledtrådar från start, +1 var femte ny bana i Resan. Slut → se en annons för en till.
@@ -72,9 +74,9 @@ visar reglerna. Inga ord.
 - **Kroma Pro:** inga annonser, obegränsade ledtrådar, alla teman, hela arkivet.
 
 ## Utseende
-Utgångspunkt: svensk bruksgods-keramik från 50-talet. Koboltblått, bladgrönt och senap i blank glasyr på matt, havrefärgat papper.
-Loggan är byggd av samma stenar som spelet och går att spela på. Allt annat hålls lugnt.
-Typsnitt: Familjen Grotesk (svenskritat, OFL).
+Leksaksklossar i keramik på mättad bakgrund: tjocka knappar som sjunker när man trycker, stenar och logga med gräddvit kant.
+Ikoner före ord. En text får vara kvar bara om bilden inte räcker, och då högst en kort mening. Längre texter finns endast för
+skärmläsare. Typsnitt: Titan One (rubriker, knappar, siffror) och Grandstander (korta meningar), båda OFL.
 
 | Tema | Former | Låses upp |
 |---|---|---|
@@ -88,4 +90,5 @@ Typsnitt: Familjen Grotesk (svenskritat, OFL).
 Mörkt läge är gratis eftersom det är en tillgänglighetsfråga, inte en belöning.
 
 ## Ljud
-Allt syntas i Web Audio. Varje form har en egen ton ur samma pentatoniska skala, så alla ordningar klingar ihop.
+Allt syntas i Web Audio, i D dorisk. Musiken är släkt med Skarv: ett andande bordunljud, vind och glesa klockor, men med ljusare
+mellanregister så att det hörs i en telefonhögtalare. Den öppnar sig när brädet fylls. Varje form har en egen ton ur samma skala.

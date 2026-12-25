@@ -29,11 +29,11 @@ export function stoneSprite(d: string, detail: string | undefined, color: string
   const g = canvas.getContext('2d')!;
   const p = path(d);
   const k = px / 100;
-  const depth = t.gloss ? 7 : 4;
+  const depth = 7;
   const at = (dy: number, scale = 1) => g.setTransform(k * scale, 0, 0, k * scale, side / 2, side / 2 + dy * k);
 
   // Contact shadow
-  at(depth + 3);
+  at(depth + 3, 1.12);
   g.shadowColor = alpha(t.dark ? '#000000' : mix(t.ink, color, 0.3), t.dark ? 0.55 : 0.4);
   g.shadowBlur = px * 0.09;
   g.shadowOffsetY = px * 0.035;
@@ -41,9 +41,20 @@ export function stoneSprite(d: string, detail: string | undefined, color: string
   g.fill(p);
   g.shadowColor = 'transparent';
 
-  // Unglazed side
+  // Thick unglazed rim, so the stone stands out on its own colour
+  g.lineJoin = 'round';
+  g.lineWidth = 17;
+  g.strokeStyle = g.fillStyle = t.dark ? '#cfc4ad' : '#d8c9a5';
+  at(depth);
+  g.stroke(p);
+  g.fill(p);
+  g.strokeStyle = '#fff9ea';
+  at(0);
+  g.stroke(p);
+
+  // Glazed side
   g.fillStyle = mix(color, t.dark ? '#0c1216' : '#241c1c', 0.42);
-  for (let y = depth; y > 0; y -= Math.max(0.5, 0.8 / k)) {
+  for (let y = 3; y > 0; y -= Math.max(0.5, 0.8 / k)) {
     at(y);
     g.fill(p);
   }
@@ -108,5 +119,6 @@ export function stoneSprite(d: string, detail: string | undefined, color: string
 /** Inline SVG version for menus. */
 export function shapeSvg(d: string, fill: string, detail?: string): string {
   const line = detail ? `<path d="${detail}" fill="none" stroke="#0005" stroke-width="4" stroke-linecap="round"/>` : '';
-  return `<svg viewBox="-54 -54 108 114" aria-hidden="true"><path d="${d}" fill="${mix(fill, '#201818', 0.42)}" transform="translate(0 6)"/><path d="${d}" fill="${fill}"/>${line}</svg>`;
+  const rim = (c: string, y: number) => `<path d="${d}" fill="${c}" stroke="${c}" stroke-width="16" stroke-linejoin="round" transform="translate(0 ${y})"/>`;
+  return `<svg viewBox="-60 -60 120 126" aria-hidden="true">${rim('#d3c39e', 7)}${rim('#fff9ea', 0)}<path d="${d}" fill="${fill}"/>${line}</svg>`;
 }

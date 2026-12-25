@@ -5,10 +5,11 @@ import { recordWin, type Mode, type Progress } from '../game/progress.ts';
 import { unitCells, type Puzzle, type Unit } from '../game/rules.ts';
 import { CROSS, Session } from '../game/session.ts';
 import { BLEED, BoardView } from '../render/board.ts';
+import { shapeSvg } from '../render/stone.ts';
 import { THEMES } from '../render/themes.ts';
 import type { App, Screen } from './app.ts';
 import { button, dialog, h, icon, say, segmented, stars, toast } from './dom.ts';
-import { clock, joinList, t, unitName } from './i18n.ts';
+import { clock, t } from './i18n.ts';
 import { dailyScreen, zenPuzzle, zenScreen } from './modes.ts';
 import { proDialog, rulePictures, rulesDialog, settingsDialog } from './sheets.ts';
 
@@ -26,12 +27,12 @@ export const zenKey = (z: Progress['zen']) => `z:${z.size}:${z.difficulty}:${z.s
 
 export function playJourney(app: App, level: number): void {
   app.go(() => gameScreen(app, {
-    mode: 'journey', key: `j:${level}`, puzzle: journeyPuzzle(level), title: t.level(level), level, next: () => playJourney(app, level + 1),
+    mode: 'journey', key: `j:${level}`, puzzle: journeyPuzzle(level), title: String(level), level, next: () => playJourney(app, level + 1),
   }));
 }
 export function playDaily(app: App, date: string): void {
   app.go(() => gameScreen(app, {
-    mode: 'daily', key: `d:${date}`, puzzle: dailyPuzzle(date), title: `${t.daily} ${dailyNumber(date)}`, date, next: null,
+    mode: 'daily', key: `d:${date}`, puzzle: dailyPuzzle(date), title: `${Number(date.slice(8))}/${Number(date.slice(5, 7))}`, date, next: null,
   }));
 }
 export function playZen(app: App): void {
@@ -58,7 +59,6 @@ function gameScreen(app: App, round: Round): Screen {
   view.bold = settings.bold;
   view.show(puzzle);
   const formOf = (region: number) => t.forms[app.theme.shapes[view.look[region]].id];
-  const nameOf = (u: Unit) => unitName(u, formOf);
 
   let tool = tutorial ? 'stone' : settings.tool;
   let paused = false;
@@ -70,25 +70,29 @@ function gameScreen(app: App, round: Round): Screen {
   // ---- Layout
   const livesEl = h('span', { class: 'lives' });
   const timeEl = h('span', { class: 'time', 'aria-hidden': 'true' });
-  const undoBtn = button('tool', t.undo, () => undo(), { icon: icon.undo });
-  const clearBtn = button('tool', t.clear, () => clear(), { icon: icon.clear });
-  const hintBtn = button('tool', t.hint, () => void askHint(), { icon: icon.hint });
+  const undoBtn = button('round big', '', () => undo(), { icon: icon.undo, aria: t.undo });
+  const hintBtn = button('round big', '', () => void askHint(), { icon: icon.hint, aria: t.hint });
   const badge = h('span', { class: 'badge' });
   hintBtn.append(badge);
-  const toolPick = segmented(t.stone, [{ value: 'stone', label: t.stone, icon: icon.stone }, { value: 'cross', label: t.cross, icon: icon.cross }], tool, (v) => {
-    tool = settings.tool = v;
+  const glyph = view.look[0];
+  const stoneIcon = shapeSvg(app.theme.shapes[glyph].d, app.theme.glaze[glyph], app.theme.shapes[glyph].detail);
+  const toolPick = segmented(t.tool, [{ value: 'stone', label: t.stone, icon: stoneIcon }, { value: 'cross', label: t.cross, icon: icon.cross }], tool, (v) => {
+    tool = v;
+    if (!tutorial) settings.tool = v;
     app.applySettings();
     sound.ui();
+    guide();
   }, 'tools-pick');
-  const tools = h('div', { class: 'tools' }, round.level === 3 && h('p', { class: 'tip' }, t.tipCross), tutorial ? rulePictures(app) : toolPick, !tutorial && h('div', { class: 'tool-row' }, undoBtn, clearBtn, hintBtn));
+  // Level 1 is only stones. Level 2 adds the cross.
+  const tools = tutorial === 1 ? rulePictures(app) : h('div', { class: 'tools' }, !tutorial && undoBtn, toolPick, !tutorial && hintBtn);
   const dock = h('div', { class: 'dock' }, tools);
   const el = h(
     'main',
     { class: 'game' },
     h('header', { class: 'topbar' },
-      button('quiet square', '', () => app.home(), { icon: icon.back, aria: t.back }),
-      h('h1', {}, round.title), timeEl, mode !== 'zen' && !tutorial && livesEl,
-      button('quiet square', '', () => pause(), { icon: icon.pause, aria: t.pause })),
+      button('round', '', () => app.home(), { icon: icon.back, aria: t.back }),
+      h('h1', { class: round.title.length > 3 ? 'long' : '', 'aria-label': round.level ? t.level(round.level) : round.title }, round.title), timeEl, mode !== 'zen' && !tutorial && livesEl,
+      button('round', '', () => pause(), { icon: icon.pause, aria: t.pause })),
     h('div', { class: 'board-wrap' }, canvas),
     dock,
   );
@@ -98,7 +102,6 @@ function gameScreen(app: App, round: Round): Screen {
     view.sync(puzzle.regions.map((_, c) => s.shown(c)), origin, instant);
     view.setConflicts([...new Set(s.conflicts().flat())]);
     undoBtn.disabled = !s.canUndo;
-    clearBtn.disabled = s.untouched;
     badge.textContent = app.pro.isPro ? '∞' : String(progress.hintTokens);
     hintBtn.setAttribute('aria-label', `${t.hint}, ${badge.textContent}`);
     if (s.lives !== null) {
@@ -116,18 +119,21 @@ function gameScreen(app: App, round: Round): Screen {
     app.saveProgress();
   };
 
-  // ---- Tutorial: a pulse on the next logical cell. No words.
+  // ---- Tutorial: a pulse on the next logical cell or on the tool it needs. No words.
   let idle = 0;
+  const toolButton = (v: 'stone' | 'cross') => toolPick.children[v === 'stone' ? 0 : 1];
   const guide = () => {
     clearTimeout(idle);
     view.setBeacon(null);
+    for (const b of toolPick.children) b.classList.remove('pulse');
     if (!tutorial || finished) return;
-    const show = () => {
+    idle = window.setTimeout(() => {
       const step = getHint(s);
-      if (step?.kind === 'place') view.setBeacon(step.cell);
-      else if (step) view.setBeacon(puzzle.solution.map((c, r) => r * n + c).find((c) => !s.stones.includes(c)) ?? null);
-    };
-    idle = window.setTimeout(show, tutorial === 1 ? 700 : 5000);
+      if (!step) return;
+      const want = step.kind === 'eliminate' || step.kind === 'wrong-cross' ? 'cross' : 'stone';
+      if (tutorial === 2 && tool !== want) toolButton(want).classList.add('pulse');
+      else view.setBeacon(step.kind === 'eliminate' ? step.cells[0] : step.cell);
+    }, 700);
   };
 
   // ---- Moves
@@ -330,7 +336,7 @@ function gameScreen(app: App, round: Round): Screen {
     const [text, focus] = explain(found);
     const target = found.kind === 'eliminate' ? found.cells : [found.cell];
     view.setOverlay({ focus, target, kind: found.kind === 'place' ? 'place' : found.kind === 'eliminate' ? 'cross' : 'wrong' });
-    const go = button('primary', t.apply, () => {
+    const go = button('primary', '', () => {
       const h0 = hint!;
       closeHint();
       if (h0.kind === 'place') return place(h0.cell);
@@ -338,8 +344,8 @@ function gameScreen(app: App, round: Round): Screen {
       if (h0.kind === 'eliminate') sound.cross();
       else sound.erase();
       changed();
-    });
-    dock.replaceChildren(h('div', { class: 'hint-card', role: 'status' }, h('p', {}, text), h('div', { class: 'actions row' }, button('', t.gotIt, () => closeHint()), go)));
+    }, { icon: icon.check, aria: t.apply });
+    dock.replaceChildren(h('div', { class: 'hint-card', role: 'status' }, button('round small', '', () => closeHint(), { icon: icon.close, aria: t.gotIt }), h('p', {}, text), go));
     go.focus({ preventScroll: true });
     sync();
     persist();
@@ -355,17 +361,16 @@ function gameScreen(app: App, round: Round): Screen {
     if (x.kind === 'wrong-stone') return [t.hWrongStone, []];
     if (x.kind === 'wrong-cross') return [t.hWrongCross, []];
     const cells = (us: Unit[]) => us.flatMap((u) => unitCells(puzzle, u));
-    if (x.kind === 'place') return [t.hSingle(nameOf(x.unit)), cells([x.unit])];
-    const us = joinList(x.units.map(nameOf)), w = joinList(x.within.map(nameOf));
+    if (x.kind === 'place') return [t.hSingle[x.unit.type], cells([x.unit])];
+    const k = x.units.length;
     const byField = x.units[0].type === 'region';
-    if (x.technique === 'block') return [t.hBlock(us), cells(x.units)];
-    if (x.technique === 'confined') return [byField ? t.hConfinedField(us, w) : t.hConfinedLine(us, w), x.evidence];
-    return [byField ? t.hGroupField(us, w) : t.hGroupLine(us, w), x.evidence];
+    if (x.technique === 'block') return [t.hBlock[x.units[0].type], cells(x.units)];
+    if (k === 1) return [byField ? t.hFieldInLine : t.hLineInField, x.evidence];
+    return [byField ? t.hFieldsShare(k) : t.hLinesShare(k), x.evidence];
   }
 
   function outOfHints(): void {
     const d = dialog('', t.hintsOut, [
-      h('p', {}, t.hintsOutBody),
       h('div', { class: 'actions' },
         button('primary', app.ads.kind === 'ads' ? t.hintAd : t.hintFree, async () => {
           d.close();
@@ -374,11 +379,11 @@ function gameScreen(app: App, round: Round): Screen {
           app.saveProgress();
           sync();
           void askHint();
-        }),
-        app.pro.canBuy && button('quiet', t.pro, () => {
+        }, { icon: app.ads.kind === 'ads' ? icon.ad : icon.hint }),
+        app.pro.canBuy && button('', 'Kroma Pro', () => {
           d.close();
           proDialog(app);
-        })),
+        }, { icon: icon.crown })),
     ], { closeLabel: t.close });
   }
 
@@ -389,19 +394,24 @@ function gameScreen(app: App, round: Round): Screen {
     persist();
     app.ads.gameplayStop();
     el.classList.add('veiled');
-    const d = dialog('', t.paused, [
-      h('div', { class: 'actions' },
-        button('primary', t.resumeGame, () => d.close()),
-        button('', t.restart, () => {
+    const d = dialog('pause', t.pause, [
+      button('primary play', '', () => d.close(), { icon: icon.play, aria: t.resumeGame }),
+      h('div', { class: 'rounds' },
+        button('round', '', () => {
           restart();
           d.close();
-        }),
-        button('', t.rules, () => rulesDialog(app)),
-        button('', t.settings, () => settingsDialog(app)),
-        button('quiet', t.quit, () => {
+        }, { icon: icon.restart, aria: t.restart }),
+        button('round', '', () => {
+          paused = false;
+          clear();
+          d.close();
+        }, { icon: icon.clear, aria: t.clear, disabled: s.untouched }),
+        button('round', '', () => rulesDialog(app), { icon: icon.help, aria: t.rules }),
+        button('round', '', () => settingsDialog(app), { icon: icon.settings, aria: t.settings }),
+        button('round', '', () => {
           d.close();
           app.home();
-        })),
+        }, { icon: icon.home, aria: t.quit })),
     ], {
       closeLabel: t.close,
       onclose: () => {
@@ -425,7 +435,6 @@ function gameScreen(app: App, round: Round): Screen {
     app.ads.gameplayStop();
     const withAd = app.ads.kind === 'ads' && !app.pro.isPro;
     const d = dialog('', t.failTitle, [
-      h('p', {}, t.failBody),
       h('div', { class: 'actions' },
         button('primary', withAd ? t.reviveAd : t.revive, async () => {
           if (!(await app.reward('continue'))) return;
@@ -433,16 +442,17 @@ function gameScreen(app: App, round: Round): Screen {
           d.close();
           changed();
           app.ads.gameplayStart();
-        }),
-        button('', t.restart, () => {
-          restart();
-          d.close();
-          app.ads.gameplayStart();
-        }),
-        button('quiet', t.quit, () => {
-          d.close();
-          app.home();
-        })),
+        }, { icon: withAd ? icon.ad : icon.heart }),
+        h('div', { class: 'rounds' },
+          button('round', '', () => {
+            restart();
+            d.close();
+            app.ads.gameplayStart();
+          }, { icon: icon.restart, aria: t.restart }),
+          button('round', '', () => {
+            d.close();
+            app.home();
+          }, { icon: icon.home, aria: t.quit }))),
     ], { dismiss: false });
   }
 
@@ -474,28 +484,28 @@ function gameScreen(app: App, round: Round): Screen {
 
   function showWin(out: ReturnType<typeof recordWin>, fresh: (typeof THEMES)[number]['id'][]): void {
     const perfect = s.stars === 3 && mode !== 'zen';
-    const word = perfect ? t.perfect : t.won[(n + s.stones[0] + (round.level ?? 0)) % t.won.length];
+    const word = perfect ? t.perfect : t.won;
     const facts: string[] = [];
     if (mode !== 'zen' && !tutorial) facts.push(clock(s.ms));
     if (out.record) facts.push(t.record);
-    if (out.streak) facts.push(t.streak(out.streak));
-    if (out.freeHint) facts.push(t.freeHint);
-    const onward = button('primary', mode === 'zen' ? t.again : t.next, async () => {
+    const onward = button('primary play', '', async () => {
       onward.disabled = true;
       await app.betweenLevels();
       round.next!();
-    });
+    }, { icon: icon.next, aria: mode === 'zen' ? t.again : t.next });
     const leave = () => (mode === 'daily' ? app.go(() => dailyScreen(app)) : mode === 'zen' ? app.go(() => zenScreen(app)) : app.home());
     dock.replaceChildren(h('div', { class: 'win' },
       mode !== 'zen' && stars(s.stars),
       h('h2', {}, word),
-      facts.length > 0 && h('p', { class: 'muted' }, facts.join(', ')),
-      ...fresh.map((id) => h('p', { class: 'unlock' }, t.newTheme(t.themeNames[id]), button('', t.use, () => {
+      (facts.length > 0 || out.freeHint || !!out.streak) && h('p', { class: 'facts' }, facts.join('  '),
+        !!out.streak && h('span', { role: 'img', 'aria-label': t.streak(out.streak), html: icon.star }, String(out.streak)),
+        out.freeHint && h('span', { role: 'img', 'aria-label': `+1 ${t.hint}`, html: icon.hint }, '+1')),
+      ...fresh.map((id) => button('unlock', t.themeNames[id], () => {
         settings.theme = id;
         app.applySettings();
-      }))),
-      h('div', { class: 'actions row' },
-        button('', t.back, leave),
+      }, { icon: icon.themes, aria: `${t.use}: ${t.themeNames[id]}` })),
+      h('div', { class: 'win-row' },
+        button('round big', '', leave, { icon: icon.home, aria: t.back }),
         mode === 'daily' && button('primary', t.share, () => void share(), { icon: icon.share }),
         round.next && onward)));
     say(word);

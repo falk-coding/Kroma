@@ -210,42 +210,24 @@ export class BoardView {
     const cv = document.createElement('canvas');
     cv.width = cv.height = px;
     const g = cv.getContext('2d')!;
-    g.fillStyle = mix(t.panel, t.dark ? '#000000' : t.ink, t.dark ? 0.28 : 0.12);
+    g.fillStyle = mix(t.bg, '#000000', 0.42);
     g.beginPath();
     g.roundRect(0, 0, px, px, px * 0.045);
     g.fill();
     g.translate(pad, pad);
-    const gap = Math.max(1, cell * 0.028);
+    const gap = Math.max(1, cell * 0.035);
     this.outlines = [];
     for (let r = 0; r < p.size; r++) {
       const color = fieldColor(t, this.look[r]);
-      const glaze = t.glaze[this.look[r]];
       const o = roundedPath(traceRegion(p.size, p.regions, r), cell, gap, cell * 0.2);
       this.outlines.push(o);
       g.save();
       g.translate(0, gap * 1.1);
-      g.fillStyle = mix(color, t.dark ? '#000000' : t.ink, 0.3);
+      g.fillStyle = mix(color, '#000000', 0.35);
       g.fill(o);
       g.restore();
       g.fillStyle = color;
       g.fill(o);
-      g.save();
-      g.clip(o);
-      // Pressed grid lines
-      g.lineWidth = Math.max(1, cell * 0.02);
-      g.strokeStyle = alpha(t.dark ? '#000000' : t.ink, 0.13);
-      g.beginPath();
-      for (let i = 1; i < p.size; i++) {
-        g.moveTo(i * cell, 0);
-        g.lineTo(i * cell, p.size * cell);
-        g.moveTo(0, i * cell);
-        g.lineTo(p.size * cell, i * cell);
-      }
-      g.stroke();
-      g.lineWidth = cell * (this.bold ? 0.12 : 0.07);
-      g.strokeStyle = this.bold ? mix(glaze, t.ink, 0.25) : alpha(glaze, t.dark ? 0.75 : 0.6);
-      g.stroke(o);
-      g.restore();
     }
     return cv;
   }
@@ -265,7 +247,6 @@ export class BoardView {
     g.translate(this.off, this.off);
     g.drawImage(this.base, 0, 0);
 
-    const crossInk = mix(t.ink, t.panel, 0.1);
     const stones: number[] = [];
     for (let i = 0; i < this.cells.length; i++) {
       const c = this.cells[i];
@@ -296,38 +277,52 @@ export class BoardView {
         c.hot = hotGoal ? 1 : Math.max(0, c.hot - dt * 2.4);
         live = true;
       }
-      if (c.hot > 0) {
-        g.fillStyle = alpha(t.danger, 0.42 * c.hot);
-        g.beginPath();
-        g.roundRect(x - cell * 0.44, y - cell * 0.44, cell * 0.88, cell * 0.88, cell * 0.18);
-        g.fill();
-      }
       let dx = 0;
       if (c.shake > 0) {
         dx = Math.sin(this.clock * 48) * cell * 0.07 * c.shake;
         c.shake = Math.max(0, c.shake - dt * 2.3);
         live = true;
       }
-      // Seed: the field's form pressed into the clay
-      const seed = (1 - c.x) * (1 - Math.min(1, c.s));
-      if (seed > 0.01) {
-        const k = (cell / 100) * (this.bold ? 0.42 : 0.27) * (0.6 + 0.4 * seed);
+      // Open cells are raised pads in the field's colour. Crossing one out presses it down.
+      const field = fieldColor(t, f);
+      const up = 1 - c.x;
+      const half = cell * 0.415;
+      g.beginPath();
+      g.roundRect(x + dx - half, y - half, half * 2, half * 2, cell * 0.17);
+      g.fillStyle = mix(field, '#000000', 0.13 + 0.05 * up);
+      g.fill();
+      if (up > 0.01) {
+        const lift = cell * 0.055 * up;
+        g.beginPath();
+        g.roundRect(x + dx - half, y - half - lift, half * 2, half * 2 - lift * 0.2, cell * 0.17);
+        g.fillStyle = alpha(mix(field, '#ffffff', t.dark ? 0.12 : 0.24), up);
+        g.fill();
+      }
+      if (c.hot > 0) {
+        g.fillStyle = alpha(t.danger, 0.75 * c.hot);
+        g.beginPath();
+        g.roundRect(x + dx - half, y - half, half * 2, half * 2, cell * 0.17);
+        g.fill();
+      }
+      // Optional: the form printed in every open cell, for reading the board without colour
+      const print = this.bold ? up * (1 - Math.min(1, c.s)) : 0;
+      if (print > 0.01) {
+        const k = (cell / 100) * 0.4;
         g.save();
-        g.translate(x + dx, y);
+        g.translate(x + dx, y - cell * 0.03);
         g.scale(k, k);
-        g.globalAlpha = seed * (this.bold ? 0.85 : 0.5);
-        g.fillStyle = mix(t.glaze[f], t.dark ? '#ffffff' : t.ink, t.dark ? 0.1 : 0.25);
+        g.fillStyle = alpha(mix(t.glaze[f], t.dark ? '#ffffff' : '#000000', 0.35), print);
         g.fill(path(t.shapes[f].d));
         g.restore();
       }
       if (c.x > 0) {
-        const r = cell * (c.look === 'auto' ? 0.105 : 0.15);
+        const r = cell * (c.look === 'auto' ? 0.12 : 0.17);
         g.save();
         g.translate(x + dx, y);
         g.lineCap = 'round';
-        g.lineWidth = cell * (c.look === 'locked' ? 0.075 : 0.05);
-        g.strokeStyle = c.look === 'locked' ? t.danger : crossInk;
-        g.globalAlpha = c.look === 'auto' ? 0.42 : c.look === 'locked' ? 0.9 : 0.72;
+        g.lineWidth = cell * (c.look === 'auto' ? 0.065 : 0.1);
+        g.strokeStyle = c.look === 'locked' ? t.danger : mix(field, t.dark ? '#ffffff' : '#000000', t.dark ? 0.6 : 0.52);
+        g.globalAlpha = c.look === 'auto' ? 0.6 : 1;
         const a = Math.min(1, c.x * 2), b = Math.max(0, c.x * 2 - 1);
         g.beginPath();
         g.moveTo(-r, -r);
@@ -356,10 +351,9 @@ export class BoardView {
     if (this.beacon !== null) {
       const { x, y } = this.center(this.beacon);
       const phase = reduced.matches ? 0.3 : (this.clock * 0.8) % 1;
-      const f = this.look[p.regions[this.beacon]];
       for (const ph of [phase, (phase + 0.5) % 1]) {
-        g.lineWidth = cell * 0.06;
-        g.strokeStyle = alpha(mix(t.glaze[f], t.ink, 0.25), 0.85 * (1 - ph));
+        g.lineWidth = cell * 0.09;
+        g.strokeStyle = alpha('#ffffff', 0.95 * (1 - ph));
         g.beginPath();
         g.arc(x, y, cell * (0.2 + 0.36 * ph), 0, 7);
         g.stroke();
@@ -369,7 +363,7 @@ export class BoardView {
     if (this.cursor !== null) {
       const { x, y } = this.center(this.cursor);
       g.lineWidth = Math.max(2, cell * 0.05);
-      g.strokeStyle = t.ink;
+      g.strokeStyle = '#ffffff';
       g.beginPath();
       g.roundRect(x - cell * 0.45, y - cell * 0.45, cell * 0.9, cell * 0.9, cell * 0.18);
       g.stroke();
@@ -383,7 +377,7 @@ export class BoardView {
     const c = this.cells[i];
     const f = this.look[this.puzzle!.regions[i]];
     const { x, y } = this.center(i);
-    const sp = stoneSprite(t.shapes[f].d, t.shapes[f].detail, t.glaze[f], t, cell * 0.7);
+    const sp = stoneSprite(t.shapes[f].d, t.shapes[f].detail, t.glaze[f], t, cell * 0.64);
     let lift = 0, live = false;
     if (c.hop !== null) {
       c.hop += dt;
@@ -396,7 +390,7 @@ export class BoardView {
     g.drawImage(sp.canvas, x + dx - s / 2, y - lift - s / 2 - cell * 0.02, s, s);
     if (c.hot > 0.05) {
       g.save();
-      const k = (cell * 0.7 * c.s) / 100;
+      const k = (cell * 0.64 * c.s) / 100;
       g.translate(x + dx, y - cell * 0.02);
       g.scale(k, k);
       g.lineWidth = 9;
@@ -415,10 +409,10 @@ export class BoardView {
       const { x, y } = this.center(i);
       veil.rect(x - cell / 2, y - cell / 2, cell, cell);
     }
-    g.fillStyle = alpha(t.dark ? '#0b0f12' : mix(t.ink, t.bg, 0.25), 0.62 * dim);
+    g.fillStyle = alpha(mix(t.bg, '#000000', 0.6), 0.68 * dim);
     g.fill(veil, 'evenodd');
     const pulse = reduced.matches ? 1 : 0.75 + 0.25 * Math.sin(this.clock * 5);
-    const color = o.kind === 'wrong' ? t.danger : o.kind === 'place' ? t.accent : t.ink;
+    const color = o.kind === 'wrong' ? t.danger : o.kind === 'place' ? t.accent : '#ffffff';
     for (const i of o.target) {
       const { x, y } = this.center(i);
       const h = cell * 0.43;

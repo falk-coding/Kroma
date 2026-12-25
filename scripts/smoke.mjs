@@ -77,6 +77,10 @@ async function firstRun() {
   await page.locator('.win').waitFor();
   await shot('win');
   await page.getByRole('button', { name: 'Nästa bana' }).click();
+  await page.locator('.seg.pulse', { hasText: 'Kryss' }).waitFor();
+  check(true, 'level 2 points at the cross tool');
+  await page.waitForTimeout(200);
+  await shot('tutorial2');
   await solve(page, journeyPuzzle(2));
   await page.getByRole('button', { name: 'Nästa bana' }).click();
   await page.waitForTimeout(600);
@@ -135,7 +139,7 @@ async function returning() {
   const { page, shot, ctx } = await open('vet', devices['iPhone 13'], veteran);
   await page.waitForTimeout(1300);
   await shot('title');
-  await page.getByRole('button', { name: 'Resan' }).click();
+  await page.getByRole('button', { name: 'Banor' }).click();
   await page.waitForTimeout(300);
   await shot('journey');
   await page.locator('.level.now').click();
@@ -143,13 +147,13 @@ async function returning() {
   await shot('game');
   // Out of hints: rewarded ad, then the hint opens by itself
   await page.getByRole('button', { name: /^Ledtråd/ }).click();
-  await page.getByRole('button', { name: /Se en annons/ }).click();
+  await page.getByRole('button', { name: /Se reklam/ }).click();
   await page.waitForTimeout(500);
   await shot('ad');
-  await page.getByRole('button', { name: 'Hämta belöningen' }).click({ timeout: 6000 });
+  await page.getByRole('button', { name: 'Hämta', exact: true }).click({ timeout: 6000 });
   await page.locator('.hint-card').waitFor();
   check(true, 'a rewarded ad pays out a hint');
-  await page.getByRole('button', { name: 'Jag gör det själv' }).click();
+  await page.getByRole('button', { name: 'Stäng ledtråden' }).click();
   const p = journeyPuzzle(48);
   await solve(page, p);
   await page.getByRole('button', { name: 'Nästa bana' }).click();
@@ -170,12 +174,12 @@ async function returning() {
   await page.getByRole('button', { name: 'Teman' }).click();
   await page.waitForTimeout(300);
   await shot('themes');
-  await page.locator('.theme', { hasText: 'Linoleum' }).click({ force: true });
+  await page.locator('.theme', { hasText: 'Lino' }).click({ force: true });
   await page.waitForTimeout(300);
   await shot('pro');
-  await page.getByRole('button', { name: 'Lås upp Kroma Pro' }).click();
+  await page.getByRole('button', { name: 'Köp Pro' }).click();
   await page.waitForTimeout(400);
-  check((await page.getByRole('button', { name: 'Ta bort reklam' }).count()) === 0, 'Pro removes the ad button');
+  check((await page.getByRole('button', { name: 'Pro', exact: true }).count()) === 0, 'Pro removes the ad button');
   await page.getByRole('button', { name: 'Statistik' }).click();
   await page.waitForTimeout(300);
   await shot('stats');
@@ -198,7 +202,7 @@ async function interstitial() {
   await page.getByRole('button', { name: 'Nästa bana' }).click();
   await page.locator('.mock-ad').waitFor({ timeout: 2000 });
   check(true, 'an interstitial shows between levels for a seasoned player');
-  await page.getByRole('button', { name: 'Spela vidare' }).click({ timeout: 6000 });
+  await page.getByRole('button', { name: 'Fortsätt spela' }).click({ timeout: 6000 });
   await page.getByRole('heading', { name: 'Bana 49' }).waitFor();
   await ctx.close();
 }
@@ -216,7 +220,7 @@ async function lives() {
   }
   await page.getByRole('heading', { name: 'Slut på liv' }).waitFor();
   await shot('failed');
-  await page.getByRole('button', { name: 'Fortsätt med ett liv' }).click();
+  await page.getByRole('button', { name: 'Få ett liv' }).click();
   await solve(page, p);
   check((await progress(page)).stars[47] === 1, 'revive works and gives one star');
   await ctx.close();
@@ -227,7 +231,7 @@ async function input() {
   await page.waitForTimeout(1300);
   await shot('title');
   await page.getByRole('button', { name: /^Zen/ }).click();
-  await page.getByRole('radio', { name: '9×9' }).click();
+  await page.getByRole('radio', { name: '9', exact: true }).click();
   await page.getByRole('radio', { name: 'Svår' }).click();
   await page.waitForTimeout(400);
   await shot('zen');
@@ -258,7 +262,11 @@ async function input() {
   await page.waitForTimeout(300);
   await shot('game');
   // Double tap in cross mode places a stone
+  await page.getByRole('button', { name: 'Paus' }).click();
+  await page.waitForTimeout(200);
   await page.getByRole('button', { name: 'Rensa' }).click();
+  await page.locator('.game:not(.veiled)').waitFor();
+  check((await marks()) === '', 'clear empties the board');
   await page.getByRole('radio', { name: 'Kryss' }).click();
   await tapCell(page, 9, 60, { clickCount: 2 });
   check((await marks())[60] === '2', 'double tap places a stone in cross mode');

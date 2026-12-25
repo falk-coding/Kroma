@@ -51,7 +51,7 @@ export class App {
   private constructor(root: HTMLElement) {
     this.root = root;
     this.settings = load<Settings>('settings', {
-      sound: true, music: false, haptics: true, autoCross: true, bold: false, lang: '', theme: '', tool: 'stone',
+      sound: true, music: true, haptics: true, autoCross: true, bold: false, lang: '', theme: '', tool: 'stone',
     });
     if (!Number.isFinite(this.progress.hintTokens)) this.progress.hintTokens = START_HINTS;
     this.pro = new EntitlementService(createShop(import.meta.env));
@@ -59,13 +59,12 @@ export class App {
     setLang(this.settings.lang || detectLang());
     this.applySettings();
     const wake = () => this.sound.unlock();
-    addEventListener('pointerdown', wake, { capture: true });
-    addEventListener('keydown', wake, { capture: true });
+    for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.screen?.onHide?.();
         this.sound.suspend();
-      } else this.sound.unlock();
+      } else this.sound.resume();
     });
     addEventListener('pagehide', () => this.screen?.onHide?.());
   }
@@ -83,8 +82,7 @@ export class App {
   applySettings(): void {
     save('settings', this.settings);
     applyTheme(this.theme);
-    this.sound.enabled = this.settings.sound;
-    this.sound.setMusic(this.settings.music);
+    this.sound.configure(this.settings.sound, this.settings.music);
     this.screen?.refresh?.();
   }
 
@@ -122,7 +120,7 @@ export class App {
     if (this.pro.isPro) return true;
     this.sound.suspend();
     const ok = await this.ads.showRewarded(placement).catch(() => false);
-    this.sound.unlock();
+    this.sound.resume();
     if (!ok) toast(t.adFail);
     else if (this.ads.kind === 'ads') this.adShown();
     return ok;
@@ -133,7 +131,7 @@ export class App {
     if (this.ads.kind !== 'ads' || !mayShowInterstitial(this.adState, Date.now(), this.pro.isPro)) return;
     this.sound.suspend();
     await this.ads.showInterstitial('between-levels').catch(() => {});
-    this.sound.unlock();
+    this.sound.resume();
     this.adShown();
   }
 

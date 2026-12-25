@@ -90,19 +90,19 @@ export class TitleView {
       const k = (unit * d.z) / 100;
       g.scale(k, k);
       const p = path(th.shapes[d.f].d);
-      g.fillStyle = alpha(mix(th.bg, th.dark ? '#000000' : th.ink, 0.3), 0.1 * d.z);
+      g.fillStyle = alpha('#000000', 0.07 * d.z);
       g.translate(0, 7);
       g.fill(p);
       g.translate(0, -7);
-      g.fillStyle = mix(th.bg, th.glaze[d.f], 0.06 + 0.14 * d.z);
+      g.fillStyle = mix(th.bg, '#ffffff', 0.03 + 0.07 * d.z);
       g.fill(p);
       g.restore();
     }
 
     const a = this.anchor.getBoundingClientRect();
     const o = this.canvas.getBoundingClientRect();
-    const total = WORDMARK.reduce((s, l) => s + l.w, 0) + 4 * (WORDMARK.length - 1);
-    const k = Math.min(a.width / total, a.height / 118);
+    const total = WORDMARK.reduce((s, l) => s + l.w, 0) + 16 * (WORDMARK.length - 1);
+    const k = Math.min(a.width / total, a.height / 126);
     let x = a.left - o.left + (a.width - total * k) / 2;
     const base = a.top - o.top + a.height / 2;
     WORDMARK.forEach((l, i) => {
@@ -116,7 +116,7 @@ export class TitleView {
       }
       const cx = x + (l.w * k) / 2;
       s.x0 = x + o.left;
-      s.x1 = x + o.left + (l.w + 4) * k;
+      s.x1 = x + o.left + (l.w + 16) * k;
       const visible = s.landed ? 1 : Math.max(0, 1 - Math.abs(s.y));
       const y = base + (s.landed ? s.y : -s.y) * 60 * k;
       const sp = stoneSprite(l.d, undefined, th.glaze[GLAZES[i]], th, 100 * k * dpr);
@@ -124,10 +124,10 @@ export class TitleView {
       g.save();
       g.globalAlpha = visible;
       g.translate(cx, y);
-      if (s.landed) g.rotate(s.y * (i % 2 ? 0.25 : -0.25));
+      if (s.landed) g.rotate(s.y * (i % 2 ? 0.25 : -0.25) + (i % 2 ? 0.05 : -0.05));
       g.drawImage(sp.canvas, -side / 2, -side / 2, side, side);
       g.restore();
-      x += (l.w + 4) * k;
+      x += (l.w + 16) * k;
     });
     if (!this.reduced || this.letters.some((s) => Math.abs(s.y) > 0.01 || Math.abs(s.v) > 0.01)) this.raf = requestAnimationFrame(this.frame);
   };

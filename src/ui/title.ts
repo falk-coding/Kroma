@@ -15,46 +15,62 @@ export function titleScreen(app: App): Screen {
   const today = dateKey();
   const next = nextLevel(p);
   const streak = liveStreak(p.daily.streak, today);
-  const doneToday = !!p.daily.done[today];
+  const done = !!p.daily.done[today];
+  const { settings } = app;
+
+  const audible = () => settings.sound || settings.music;
+  const soundBtn = button('round', '', () => {
+    settings.sound = settings.music = !audible();
+    app.applySettings();
+    app.sound.unlock();
+    app.sound.ui();
+  }, { icon: ' ', aria: t.sound });
+  const drawSound = () => {
+    soundBtn.querySelector('.ico')!.innerHTML = audible() ? icon.sound : icon.mute;
+    soundBtn.setAttribute('aria-pressed', String(audible()));
+  };
+  drawSound();
+
+  const daily = button('tile', t.daily, () => app.go(() => dailyScreen(app)), { icon: ' ', aria: streak ? `${t.daily}, ${t.streak(streak)}` : t.daily });
+  daily.querySelector('.ico')!.replaceWith(h('span', { class: 'cal' }, String(Number(today.slice(8)))));
+  if (done) daily.append(h('span', { class: 'badge', html: icon.check }));
+  else if (streak) daily.append(h('span', { class: 'badge' }, String(streak)));
 
   const el = h(
     'main',
     { class: 'title' },
     canvas,
     h('h1', { class: 'sr' }, 'Kroma'),
-    h('div', { class: 'title-top' }, mark, h('p', { class: 'tagline' }, t.tagline)),
+    mark,
     h(
       'nav',
       { class: 'title-menu' },
-      h(
-        'div',
-        { class: 'split' },
-        button('primary big', next === 1 ? t.play : t.continue, () => playJourney(app, next), { sub: next === 1 ? undefined : t.level(next) }),
-        next > 1 && button('primary big square', '', () => app.go(() => journeyScreen(app)), { icon: icon.map, aria: t.journey }),
-      ),
-      h(
-        'div',
-        { class: 'pair' },
-        button('tall', t.daily, () => app.go(() => dailyScreen(app)), { sub: streak ? t.streak(streak) : doneToday ? t.dailyDone : t.dailyWaiting }),
-        button('tall', t.zen, () => app.go(() => zenScreen(app)), { sub: t.zenLine }),
-      ),
-      h(
-        'div',
-        { class: 'title-links' },
-        button('quiet', t.themes, () => themesDialog(app), { icon: icon.themes }),
-        button('quiet', t.stats, () => statsDialog(app), { icon: icon.stats }),
-        button('quiet', t.settings, () => settingsDialog(app), { icon: icon.settings }),
-      ),
-      app.pro.canBuy && button('quiet pro-link', app.ads.kind === 'ads' ? t.proButton : t.pro, () => proDialog(app)),
+      button('primary play', next === 1 ? t.play : String(next), () => playJourney(app, next), { icon: icon.play, aria: next === 1 ? t.play : `${t.continue}, ${t.level(next)}` }),
+      h('div', { class: 'tiles' },
+        button('tile', t.journey, () => app.go(() => journeyScreen(app)), { icon: icon.map }),
+        daily,
+        button('tile', t.zen, () => app.go(() => zenScreen(app)), { icon: icon.zen })),
+      h('div', { class: 'rounds' },
+        button('round', '', () => themesDialog(app), { icon: icon.themes, aria: t.themes }),
+        button('round', '', () => statsDialog(app), { icon: icon.stats, aria: t.stats }),
+        soundBtn,
+        button('round', '', () => settingsDialog(app), { icon: icon.settings, aria: t.settings }),
+        app.pro.canBuy && button('round gold', '', () => proDialog(app), { icon: icon.crown, aria: t.pro })),
     ),
   );
   let view: TitleView | null = null;
   requestAnimationFrame(() => {
-    if (el.isConnected) view = new TitleView(canvas, mark, app.theme, (i) => app.sound.letter(i));
+    if (el.isConnected) view = new TitleView(canvas, mark, app.theme, (i) => {
+      app.sound.unlock();
+      app.sound.letter(i);
+    });
   });
   return {
     el,
     destroy: () => view?.destroy(),
-    refresh: () => view && (view.theme = app.theme),
+    refresh: () => {
+      drawSound();
+      if (view) view.theme = app.theme;
+    },
   };
 }

@@ -31,9 +31,16 @@ function goal(level: number): Goal {
   return { size, min, max, score };
 }
 
+const LEVEL_2 = 'baacbcccdcccddcc';
 const seen = new Set<string>();
 const rows: string[] = [];
 for (let level = 1; level <= CHAPTERS.length * PER; level++) {
+  if (level === 2) {
+    // Hand-picked: opens with one obvious exclusion, so the pulse can teach crossing without words.
+    seen.add(LEVEL_2);
+    rows.push(LEVEL_2);
+    continue;
+  }
   const g = goal(level);
   let best: { p: Generated; miss: number; key: string } | null = null;
   for (let i = 0; i < 60; i++) {
