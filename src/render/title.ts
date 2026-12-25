@@ -4,7 +4,7 @@ import { alpha, mix, type Theme } from './themes.ts';
 
 interface Drifter { x: number; y: number; z: number; f: number; rot: number; vr: number; vx: number; vy: number }
 
-const GLAZES = [0, 3, 1, 2, 4];
+const GLAZES = [0, 3, 1, 2, 4, 5, 3, 1, 2];
 
 /** Title screen: ceramic wordmark you can play like an instrument, over slowly drifting forms. */
 export class TitleView {
@@ -102,7 +102,7 @@ export class TitleView {
     const a = this.anchor.getBoundingClientRect();
     const o = this.canvas.getBoundingClientRect();
     const total = WORDMARK.reduce((s, l) => s + l.w, 0) + 16 * (WORDMARK.length - 1);
-    const k = Math.min(a.width / total, a.height / 126);
+    const k = Math.min(a.width / total, a.height / 150);
     let x = a.left - o.left + (a.width - total * k) / 2;
     const base = a.top - o.top + a.height / 2;
     WORDMARK.forEach((l, i) => {
@@ -118,7 +118,7 @@ export class TitleView {
       s.x0 = x + o.left;
       s.x1 = x + o.left + (l.w + 16) * k;
       const visible = s.landed ? 1 : Math.max(0, 1 - Math.abs(s.y));
-      const y = base + (s.landed ? s.y : -s.y) * 60 * k;
+      const y = base + l.y * k + (s.landed ? s.y : -s.y) * 60 * k;
       const sp = stoneSprite(l.d, undefined, th.glaze[GLAZES[i]], th, 100 * k * dpr);
       const side = sp.side / dpr;
       g.save();

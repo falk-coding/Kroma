@@ -1,11 +1,13 @@
 /** JSON in localStorage. Falls back to memory when storage is blocked (private mode, sandboxed iframes). */
 const memory = new Map<string, string>();
-const PREFIX = 'kroma:';
+const PREFIX = 'piqi-niqi:';
+/** The game's first name. Read once, so early players keep their progress. */
+const OLD_PREFIX = 'kroma:';
 
 export function load<T extends object>(key: string, defaults: T): T {
   let raw: string | null;
   try {
-    raw = localStorage.getItem(PREFIX + key);
+    raw = localStorage.getItem(PREFIX + key) ?? localStorage.getItem(OLD_PREFIX + key);
   } catch {
     raw = memory.get(key) ?? null;
   }

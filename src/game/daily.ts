@@ -42,7 +42,7 @@ export function dailySize(key: string): number {
 /** Same date, same puzzle, everywhere. Changing the generator or the seed prefix changes every daily. */
 export function dailyPuzzle(key: string): Generated {
   const [size, minTier, maxTier] = WEEK[weekday(key)];
-  return generate({ size, seed: `kroma:daily:${key}`, minTier, maxTier });
+  return generate({ size, seed: `piqi-niqi:daily:${key}`, minTier, maxTier });
 }
 
 export interface Streak {

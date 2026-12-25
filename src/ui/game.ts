@@ -396,7 +396,7 @@ function gameScreen(app: App, round: Round): Screen {
           sync();
           void askHint();
         }, { icon: app.ads.kind === 'ads' ? icon.ad : icon.hint }),
-        app.pro.canBuy && button('', 'Kroma Pro', () => {
+        app.pro.canBuy && button('', 'piqi-niqi Pro', () => {
           d.close();
           proDialog(app);
         }, { icon: icon.crown })),
@@ -530,7 +530,7 @@ function gameScreen(app: App, round: Round): Screen {
 
   async function share(): Promise<void> {
     const url = location.protocol.startsWith('http') ? `\n${location.origin}${location.pathname}` : '';
-    const text = `Kroma ${dailyNumber(round.date!)}  ${n}×${n}\n${'⭐'.repeat(s.stars)}  ${clock(s.ms)}${url}`;
+    const text = `piqi-niqi ${dailyNumber(round.date!)}  ${n}×${n}\n${'⭐'.repeat(s.stars)}  ${clock(s.ms)}${url}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
         return await navigator.share({ text });

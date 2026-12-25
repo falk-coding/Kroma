@@ -1,4 +1,4 @@
-# Kroma – speldesign
+# piqi-niqi – speldesign
 
 En sten i varje rad, varje kolumn och varje fält. Inga stenar får röra varandra.
 
@@ -76,7 +76,7 @@ fingret trycker en gång för kryss och två för sten. Inga ord.
 ## Ekonomi
 - 5 ledtrådar från start, +1 var femte ny bana i Resan. Slut → se en annons för en till.
 - Annons mellan banor: tidigast efter 6 lösta banor, minst 3 banor och 4 minuter emellan. Aldrig mitt i ett pussel.
-- **Kroma Pro:** inga annonser, obegränsade ledtrådar, alla teman, hela arkivet.
+- **piqi-niqi Pro:** inga annonser, obegränsade ledtrådar, alla teman, hela arkivet.
 
 ## Utseende
 Leksaksklossar i keramik på mättad bakgrund: tjocka knappar som sjunker när man trycker, stenar och logga med gräddvit kant.

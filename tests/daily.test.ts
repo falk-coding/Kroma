@@ -8,7 +8,7 @@ describe('daily challenge', () => {
   it('gives everyone the same puzzle on the same date', () => {
     expect(dailyPuzzle('2026-12-25')).toEqual(dailyPuzzle('2026-12-25'));
     // Pinned: if this changes, players on different app versions get different dailies.
-    expect(hash(dailyPuzzle('2026-12-25').regions.join(''))).toMatchInlineSnapshot(`1046053533`);
+    expect(hash(dailyPuzzle('2026-12-25').regions.join(''))).toMatchInlineSnapshot(`2730822567`);
   });
   it('gives a new, sound puzzle every day', () => {
     const seen = new Set<string>();

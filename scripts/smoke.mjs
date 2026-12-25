@@ -22,7 +22,7 @@ async function open(name, opts, save = {}) {
   await ctx.addInitScript((s) => {
     if (sessionStorage.seeded) return;
     sessionStorage.seeded = 1;
-    for (const [k, v] of Object.entries(s)) localStorage.setItem('kroma:' + k, JSON.stringify(v));
+    for (const [k, v] of Object.entries(s)) localStorage.setItem('piqi-niqi:' + k, JSON.stringify(v));
   }, save);
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
@@ -43,7 +43,7 @@ async function tapCell(page, size, cell, opts = {}) {
   await page.mouse.click(b.x + pad + ((cell % size) + 0.5) * c, b.y + pad + (Math.floor(cell / size) + 0.5) * c, opts);
 }
 const stoneAt = (page, size, cell) => tapCell(page, size, cell, { clickCount: 2 });
-const progress = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('kroma:progress') ?? '{}'));
+const progress = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('piqi-niqi:progress') ?? '{}'));
 
 const { journeyPuzzle } = await import('../src/game/journey.ts');
 const { dailyPuzzle, dateKey } = await import('../src/game/daily.ts');

@@ -41,7 +41,7 @@ export function lemonSqueezyShop(checkoutUrl: string, productId: string): Shop {
       const r = await fetch('https://api.lemonsqueezy.com/v1/licenses/activate', {
         method: 'POST',
         headers: { Accept: 'application/json' },
-        body: new URLSearchParams({ license_key: key.trim(), instance_name: 'Kroma' }),
+        body: new URLSearchParams({ license_key: key.trim(), instance_name: 'piqi-niqi' }),
       });
       const j = (await r.json()) as { activated?: boolean; instance?: { id: string }; meta?: { product_id: number } };
       if (!j.activated || String(j.meta?.product_id) !== productId) return null;

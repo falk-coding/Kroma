@@ -1,8 +1,15 @@
 # Ändringslogg
 
-## 1.5.0 – 2026-12-25
+## 1.6.0 – 2026-12-25
 
 - **Inga automatiska kryss.** Du kryssar själv, och inställningen är borta. Medan en ledtråd visas syns det stenarna utesluter
+- Framsteg som sparats under det gamla namnet följer med
+
+## 1.5.0 – 2026-12-25
+
+- **Spelet heter nu piqi-niqi** (gemener och bindestreck). Det förra namnet var upptaget i App Store
+- Ny ordbild på titelskärmen: nio lerplattor som går att spela på
+- App-id `se.ijoli.piqiniqi`. Ny nyckel för sparat läge och för dagens pussel: gjort före lansering, ändra aldrig mer
 
 ## 1.4.0 – 2026-12-25
 

@@ -1,6 +1,6 @@
 import type { AdsAdapter } from './ads.ts';
 
-/** The parts of the CrazyGames HTML5 SDK v3 that Kroma uses. https://docs.crazygames.com/sdk/html5-v3/ */
+/** The parts of the CrazyGames HTML5 SDK v3 that piqi-niqi uses. https://docs.crazygames.com/sdk/html5-v3/ */
 interface CrazySdk {
   init(): Promise<void>;
   ad: { requestAd(type: 'midgame' | 'rewarded', cb: { adStarted?(): void; adFinished?(): void; adError?(e: unknown): void }): void };
