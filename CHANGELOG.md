@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 1.3.2 – 2026-12-25
+
+- Ackorden från Skarv (Dm7 – B♭ – F – C6), en oktav lägre
+- Mjukare och lägre toner när man lägger, kryssar, får en ledtråd och vinner
+
 ## 1.3.1 – 2026-12-25
 
 - Hälften så snabba filtersvep och dovare klang i både musik och effekter

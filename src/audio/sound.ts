@@ -2,10 +2,10 @@ import { CHORDS, chordTone, HOME, hz } from './harmony.ts';
 
 /**
  * Every sound is synthesised. No audio files.
- * D dorian: a pad that slowly changes chord behind a wandering filter, wind and far-off bells.
+ * D minor: a pad that slowly changes chord behind a wandering filter, wind and far-off bells.
  * Effects take their notes from the chord that is playing.
  */
-const CHORD_SECONDS = 17;
+const CHORD_SECONDS = 12;
 
 interface Tone {
   freq: number;
@@ -122,8 +122,8 @@ export class Sound {
     this.warmth(filled);
   }
   cross(i = 0): void {
-    this.knock(2100 + (i % 6) * 160, 0.035, 0.2);
-    this.tone({ freq: this.note(4 + (i % 6)), type: 'triangle', decay: 0.09, gain: 0.08 });
+    this.knock(1300 + (i % 6) * 90, 0.035, 0.2);
+    this.tone({ freq: this.note(1 + (i % 6)), type: 'triangle', attack: 0.006, decay: 0.11, gain: 0.12 });
   }
   /** Soft rubber eraser: two short strokes. */
   erase(): void {
@@ -147,8 +147,8 @@ export class Sound {
     this.setChord(HOME, 0.15);
     for (let i = 0; i < count; i++) this.pluck(this.note(2 + (i * 7) / Math.max(1, count - 1)), i * step, 0.17, (i / count - 0.5) * 0.9);
     const at = count * step + 0.05;
-    [0, 7, 12, 15, 19, 22].forEach((v, i) =>
-      this.tone({ freq: hz(v), type: 'triangle', at: at + i * 0.012, attack: 0.02, decay: 2.2, gain: 0.1, pan: i % 2 ? 0.35 : -0.35, reverb: 0.6 }));
+    [-12, -5, 0, 3, 7, 10].forEach((v, i) =>
+      this.tone({ freq: hz(v), type: 'triangle', at: at + i * 0.012, attack: 0.06, decay: 2.4, gain: 0.12, pan: i % 2 ? 0.35 : -0.35, reverb: 0.6 }));
     this.tone({ freq: hz(-12), to: hz(-24), at, attack: 0.008, decay: 1.2, gain: 0.45 });
     [27, 31, 36].forEach((v, i) => this.pluck(hz(v), at + 0.2 + i * 0.09, 0.08));
   }
@@ -157,8 +157,8 @@ export class Sound {
     this.pluck(this.note(i * 2 + 2), 0, 0.24);
   }
   ui(): void {
-    this.knock(1500, 0.05, 0.18);
-    this.tone({ freq: this.note(5), to: this.note(4), type: 'triangle', decay: 0.07, gain: 0.12 });
+    this.knock(1100, 0.05, 0.18);
+    this.tone({ freq: this.note(3), to: this.note(2), type: 'triangle', decay: 0.08, gain: 0.12 });
   }
   /** 0..1. The music opens up as the board fills. */
   warmth(v: number): void {
@@ -173,14 +173,12 @@ export class Sound {
   }
 
   /** Voices fade over to the new chord one after another. */
-  private setChord(chord: number, stagger = 1.1): void {
+  private setChord(chord: number, stagger = 0.7): void {
     const ctx = this.ctx;
     if (!ctx) return;
     clearTimeout(this.chordTimer);
     this.chordTimer = window.setTimeout(() => {
-      // Out and home again, never the same twice in a row
-      const away = CHORDS.map((_, i) => i).filter((i) => i !== HOME && i !== this.chord);
-      this.setChord(!this.musicOn || (this.chord !== HOME && Math.random() < 0.45) ? HOME : away[Math.floor(Math.random() * away.length)]);
+      this.setChord(this.musicOn ? (this.chord + 1) % CHORDS.length : HOME);
     }, CHORD_SECONDS * 1000);
     if (chord === this.chord) return;
     const from = CHORDS[this.chord];
@@ -214,10 +212,10 @@ export class Sound {
     osc.stop(t + attack + o.decay + 0.05);
   }
 
-  /** Kalimba-like pluck. */
+  /** A felted pluck an octave below the written note. The quiet octave above carries it on phone speakers. */
   private pluck(freq: number, at: number, gain: number, pan = 0, bus?: GainNode): void {
-    this.tone({ freq, at, decay: 0.8, gain, pan, reverb: 0.45, bus });
-    this.tone({ freq: freq * 3.01, at, decay: 0.12, gain: gain * 0.25, pan, reverb: 0.3, bus });
+    this.tone({ freq: freq / 2, type: 'triangle', at, attack: 0.014, decay: 0.8, gain: gain * 1.25, pan, reverb: 0.4, bus });
+    this.tone({ freq, at, attack: 0.02, decay: 0.4, gain: gain * 0.3, pan, reverb: 0.4, bus });
   }
 
   private knock(freq: number, decay: number, gain: number, at = 0): void {
@@ -325,7 +323,7 @@ export class Sound {
 
     // Bass that never moves
     const bass: [freq: number, type: OscillatorType, gain: number, rate: number][] = [
-      [73.42, 'sawtooth', 0.04, 0.031], [73.6, 'sawtooth', 0.04, 0.043], [110, 'triangle', 0.06, 0.057], [146.83, 'triangle', 0.045, 0.071],
+      [73.42, 'sawtooth', 0.04, 0.031], [73.6, 'sawtooth', 0.04, 0.043], [110, 'triangle', 0.06, 0.057],
     ];
     for (const [freq, type, gain, rate] of bass) {
       const osc = ctx.createOscillator();

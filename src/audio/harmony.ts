@@ -1,22 +1,26 @@
 /** The music's harmony. Every pitched sound in the game takes its notes from here, so it always fits what is playing. */
 export const D3 = 146.83;
-export const DORIAN = [0, 2, 3, 5, 7, 9, 10];
+/** D minor. */
+export const SCALE = [0, 2, 3, 5, 7, 8, 10];
 export const hz = (semitones: number) => D3 * 2 ** (semitones / 12);
+export const pitchClass = (semitones: number) => ((semitones % 12) + 12) % 12;
 
-/** Four voices per chord, in semitones over D3, above a bass that stays on D and A. Neighbours share notes, so changes are soft. */
+/**
+ * Skarv's progression an octave down, in semitones from D3, above a bass that stays on D and A.
+ * The major seventh of B flat is left to that bass: up close the two would growl.
+ */
 export const CHORDS = [
-  [7, 10, 12, 15], // Dm7
-  [5, 10, 12, 14], // C add9
-  [5, 9, 12, 17], // G
-  [7, 10, 14, 17], // Am7
-  [3, 10, 12, 19], // F6
+  [0, 3, 7, 10], // Dm7
+  [0, 3, 8, 15], // Bb
+  [3, 7, 10, 15], // F
+  [-2, 5, 7, 14], // C6
 ];
 export const HOME = 0;
 
 /** The chord's notes from low to high through the octaves. */
 export function ladder(chord: number): number[] {
-  const classes = new Set(CHORDS[chord].map((s) => s % 12));
-  return Array.from({ length: 37 }, (_, s) => s).filter((s) => classes.has(s % 12));
+  const classes = new Set(CHORDS[chord].map(pitchClass));
+  return Array.from({ length: 49 }, (_, s) => s).filter((s) => classes.has(s % 12));
 }
 
 /** Step on the ladder, held within its ends. */
