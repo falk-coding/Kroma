@@ -180,6 +180,16 @@ dialog :focus-visible { outline-color: var(--ink); }
   .btn.tile { min-height: 86px; }
   .game { --side: calc(100dvh - 7.6rem); padding-bottom: 0.4rem; column-gap: 1.25rem; }
 }
+/* Short upright frames (game portals, small phones, browser bars): the result must fit under the board */
+@media (min-aspect-ratio: 9/17) and (max-aspect-ratio: 5/4) and (max-height: 860px) {
+  .game { --side: min(100vw - 1.4rem, 640px, 100dvh - 284px); }
+  .win { gap: 0.15rem; }
+  .win h2 { font-size: 1.5rem; }
+  .win .stars svg { width: 1.9rem; height: 1.9rem; }
+  .win-row { margin-top: 0.1rem; }
+  .win-row .btn:not(.round) { min-height: 54px; }
+  .win:has(.unlock) h2 { display: none; }
+}
 @media (max-width: 380px) {
   .preview { width: 140px; }
   .topbar { gap: 0.45rem; }
