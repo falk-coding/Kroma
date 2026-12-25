@@ -30,7 +30,7 @@ export class TitleView {
     this.theme = theme;
     this.onNote = onNote;
     this.g = canvas.getContext('2d')!;
-    this.drift = Array.from({ length: 22 }, (_, i) => ({
+    this.drift = Array.from({ length: 16 }, (_, i) => ({
       x: Math.random(), y: Math.random(), z: 0.35 + Math.random() * 0.65, f: i % 9, rot: Math.random() * 6.3,
       vr: (Math.random() - 0.5) * 0.18, vx: (Math.random() - 0.5) * 0.006, vy: -0.004 - Math.random() * 0.008,
     }));
@@ -90,11 +90,11 @@ export class TitleView {
       const k = (unit * d.z) / 100;
       g.scale(k, k);
       const p = path(th.shapes[d.f].d);
-      g.fillStyle = alpha(mix(th.bg, th.dark ? '#000000' : th.ink, 0.3), 0.18 * d.z);
+      g.fillStyle = alpha(mix(th.bg, th.dark ? '#000000' : th.ink, 0.3), 0.1 * d.z);
       g.translate(0, 7);
       g.fill(p);
       g.translate(0, -7);
-      g.fillStyle = mix(th.bg, th.glaze[d.f], 0.1 + 0.2 * d.z);
+      g.fillStyle = mix(th.bg, th.glaze[d.f], 0.06 + 0.14 * d.z);
       g.fill(p);
       g.restore();
     }

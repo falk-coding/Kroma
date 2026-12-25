@@ -2,6 +2,7 @@
   "name": "kroma",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "description": "Kroma: a cosy logic puzzle about colour and form.",
   "scripts": {

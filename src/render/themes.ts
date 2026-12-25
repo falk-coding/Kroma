@@ -94,7 +94,8 @@ export function applyTheme(t: Theme): void {
     sunken: mix(t.panel, t.dark ? '#000000' : t.ink, t.dark ? 0.22 : 0.07),
     edge: mix(t.panel, t.dark ? '#000000' : t.ink, t.dark ? 0.4 : 0.22),
     'accent-edge': mix(t.accent, '#000000', 0.32),
-    gold: t.glaze[1],
+    raised: t.dark ? mix(t.panel, t.ink, 0.2) : t.panel,
+    gold: t.glaze[t.shapes === BOTANY ? 4 : 1],
   })) s.setProperty(`--${k}`, v);
   s.colorScheme = t.dark ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.bg);

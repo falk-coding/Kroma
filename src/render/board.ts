@@ -33,6 +33,9 @@ export function dress(p: Puzzle): number[] {
   return new Rng(p.regions.join('')).shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, p.size);
 }
 
+/** Extra canvas around the tray, as a share of the tray, so particles can fly past the edge. */
+export const BLEED = 0.08;
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Draws one puzzle. It is told what each cell looks like and works out the motion itself. */
@@ -56,12 +59,17 @@ export class BoardView {
   private raf = 0;
   private last = 0;
   private clock = 0;
+  /** Canvas side, tray side and tray offset in device pixels. */
+  private full = 0;
   private px = 0;
+  private off = 0;
+  private readonly bleed: number;
   private pad = 0;
   private cell = 0;
   private ro: ResizeObserver;
 
-  constructor(canvas: HTMLCanvasElement, theme: Theme) {
+  constructor(canvas: HTMLCanvasElement, theme: Theme, bleed = 0) {
+    this.bleed = bleed;
     this.canvas = canvas;
     this.theme = theme;
     this.g = canvas.getContext('2d')!;
@@ -161,9 +169,9 @@ export class BoardView {
   hit(clientX: number, clientY: number): number | null {
     if (!this.puzzle) return null;
     const r = this.canvas.getBoundingClientRect();
-    const k = this.px / r.width;
-    const c = Math.floor(((clientX - r.left) * k - this.pad) / this.cell);
-    const y = Math.floor(((clientY - r.top) * k - this.pad) / this.cell);
+    const k = this.full / r.width;
+    const c = Math.floor(((clientX - r.left) * k - this.pad - this.off) / this.cell);
+    const y = Math.floor(((clientY - r.top) * k - this.pad - this.off) / this.cell);
     const n = this.puzzle.size;
     return c >= 0 && y >= 0 && c < n && y < n ? y * n + c : null;
   }
@@ -176,7 +184,9 @@ export class BoardView {
   private resize(): void {
     const w = this.canvas.clientWidth;
     if (!w || !this.puzzle) return;
-    this.px = this.canvas.width = this.canvas.height = Math.round(w * Math.min(3, devicePixelRatio || 1));
+    this.full = this.canvas.width = this.canvas.height = Math.round(w * Math.min(3, devicePixelRatio || 1));
+    this.px = Math.round(this.full / (1 + 2 * this.bleed));
+    this.off = Math.round((this.full - this.px) / 2);
     this.pad = Math.round(this.px * 0.022);
     this.cell = (this.px - 2 * this.pad) / this.puzzle.size;
     this.base = null;
@@ -247,11 +257,12 @@ export class BoardView {
     const dt = this.last ? Math.min(0.04, (now - this.last) / 1000) : 1 / 60;
     this.last = now;
     this.clock += dt;
-    const { g, theme: t, cell, px } = this;
+    const { g, theme: t, cell } = this;
     let live = false;
     this.base ??= this.paintBase();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, px, px);
+    g.clearRect(0, 0, this.full, this.full);
+    g.translate(this.off, this.off);
     g.drawImage(this.base, 0, 0);
 
     const crossInk = mix(t.ink, t.panel, 0.1);
