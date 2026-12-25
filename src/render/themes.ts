@@ -1,6 +1,8 @@
-import { BOTANY, GEOMETRY, type Shape } from './shapes.ts';
+import { BOTANY, CANDY, CHRISTMAS, FIRE, GEOMETRY, SEA, SPACE, type Shape } from './shapes.ts';
 
-export type ThemeId = 'keramik' | 'skiffer' | 'pastell' | 'botanisk' | 'lino' | 'midvinter';
+export type ThemeId = 'keramik' | 'skiffer' | 'jul' | 'hav' | 'botanisk' | 'lava' | 'godis' | 'galax';
+/** What lives in the background. */
+export type Scene = 'plain' | 'snow' | 'bubbles' | 'embers' | 'stars' | 'sprinkles';
 export type Unlock = { by: 'free' } | { by: 'levels' | 'streak'; n: number };
 
 export interface Theme {
@@ -8,7 +10,11 @@ export interface Theme {
   dark: boolean;
   shapes: Shape[];
   unlock: Unlock;
+  scene: Scene;
+  /** Top of the background. */
   bg: string;
+  /** Bottom of the background. */
+  bg2: string;
   /** Text and icons straight on the background. */
   fg: string;
   /** Raised surfaces: sheets, buttons. `ink` is the text on them. */
@@ -27,44 +33,58 @@ export interface Theme {
 
 export const THEMES: Theme[] = [
   {
-    id: 'keramik', dark: false, shapes: GEOMETRY, unlock: { by: 'free' },
-    bg: '#2b7a86', fg: '#fff4d6', panel: '#fff4d6', ink: '#173b45', accent: '#ffbf33', onAccent: '#452b00', danger: '#b83a2a',
+    id: 'keramik', dark: false, shapes: GEOMETRY, unlock: { by: 'free' }, scene: 'plain',
+    bg: '#2b7a86', bg2: '#236a78', fg: '#fff4d6', panel: '#fff4d6', ink: '#173b45', accent: '#ffbf33', onAccent: '#452b00', danger: '#b83a2a',
     glaze: ['#2f66a8', '#d99a1c', '#4b8a4c', '#c2503c', '#7d4b86', '#2f9a98', '#de7f92', '#85603f', '#72828f', '#7fe0d8'],
     tint: 0.84, gloss: 1,
   },
   {
-    id: 'skiffer', dark: true, shapes: GEOMETRY, unlock: { by: 'free' },
-    bg: '#1c2429', fg: '#f1efe4', panel: '#323f46', ink: '#f1efe4', accent: '#ffbf47', onAccent: '#3b2600', danger: '#f08a72',
+    id: 'skiffer', dark: true, shapes: GEOMETRY, unlock: { by: 'free' }, scene: 'plain',
+    bg: '#1c2429', bg2: '#171d21', fg: '#f1efe4', panel: '#323f46', ink: '#f1efe4', accent: '#ffbf47', onAccent: '#3b2600', danger: '#f08a72',
     glaze: ['#6ea6e0', '#ecbb4e', '#7fbf78', '#e77a60', '#b58ad0', '#58c4bf', '#f0a3b4', '#c59a72', '#a9b8c4', '#5b57e0'],
     tint: 0.84, gloss: 0.8,
   },
   {
-    id: 'pastell', dark: false, shapes: GEOMETRY, unlock: { by: 'levels', n: 10 },
-    bg: '#b7a4ee', fg: '#2b1f55', panel: '#fffaff', ink: '#2b1f55', accent: '#ff86b5', onAccent: '#470a26', danger: '#c03a5b',
-    glaze: ['#7196dc', '#e9b64f', '#6fb98a', '#ee8a78', '#a583d6', '#5fbccb', '#ea8fc0', '#b8936f', '#8f94ad', '#7a2a4a'],
-    tint: 0.84, gloss: 0.6,
+    id: 'jul', dark: false, shapes: CHRISTMAS, unlock: { by: 'free' }, scene: 'snow',
+    bg: '#96202f', bg2: '#6a1426', fg: '#fff3df', panel: '#fff3df', ink: '#4c121c', accent: '#ffc640', onAccent: '#4a2a00', danger: '#b3202c',
+    glaze: ['#1f7a4d', '#e3a51e', '#c5303a', '#2f6fb5', '#e07f36', '#7c4a9c', '#7cc7e8', '#8b5a33', '#ea90ac', '#56646f'],
+    tint: 0.84, gloss: 1,
   },
   {
-    id: 'botanisk', dark: false, shapes: BOTANY, unlock: { by: 'levels', n: 25 },
-    bg: '#2c6a46', fg: '#f8f8dc', panel: '#f8f8dc', ink: '#1a3a26', accent: '#ffa04d', onAccent: '#472000', danger: '#b23c2c',
+    id: 'hav', dark: false, shapes: SEA, unlock: { by: 'levels', n: 10 }, scene: 'bubbles',
+    bg: '#1273a3', bg2: '#0a3a6b', fg: '#eafaff', panel: '#ecfbff', ink: '#0b3a55', accent: '#ffd04a', onAccent: '#4a3000', danger: '#c8402f',
+    glaze: ['#ee8130', '#d2453f', '#ee92b4', '#8a5cc0', '#3a6cc2', '#efc02f', '#4a9c4e', '#66788a', '#23aea6', '#b4e6f4'],
+    tint: 0.84, gloss: 1,
+  },
+  {
+    id: 'botanisk', dark: false, shapes: BOTANY, unlock: { by: 'levels', n: 25 }, scene: 'plain',
+    bg: '#2c6a46', bg2: '#22583a', fg: '#f8f8dc', panel: '#f8f8dc', ink: '#1a3a26', accent: '#ffa04d', onAccent: '#472000', danger: '#b23c2c',
     glaze: ['#3f8a4a', '#d9689a', '#bd4630', '#1f6f63', '#e09a25', '#8f6236', '#98b02f', '#4c7fb3', '#76589c', '#2c3590'],
     tint: 0.84, gloss: 0.8,
   },
   {
-    id: 'lino', dark: false, shapes: GEOMETRY, unlock: { by: 'levels', n: 60 },
-    bg: '#df5138', fg: '#fff0dc', panel: '#fff0dc', ink: '#241b2b', accent: '#ffcf4a', onAccent: '#3b2600', danger: '#c22f2f',
-    glaze: ['#1d4fa3', '#f0a800', '#0f7f5c', '#e2492f', '#5b2a86', '#1aa0b8', '#ef7ba4', '#7a4a21', '#55606b', '#b04fe8'],
-    tint: 0.84, gloss: 0,
+    id: 'lava', dark: true, shapes: FIRE, unlock: { by: 'levels', n: 40 }, scene: 'embers',
+    bg: '#2a1217', bg2: '#7c2611', fg: '#ffeeda', panel: '#57282a', ink: '#ffeeda', accent: '#ff9a2e', onAccent: '#3a1400', danger: '#ff8a72',
+    glaze: ['#f4752e', '#a88672', '#4fc0d0', '#7fbf5e', '#a9bddc', '#a07ae0', '#f09fb8', '#f2cb4c', '#d8393f', '#3f62d8'],
+    tint: 0.84, gloss: 0.9,
   },
   {
-    id: 'midvinter', dark: true, shapes: BOTANY, unlock: { by: 'streak', n: 7 },
-    bg: '#1b2356', fg: '#eef1ff', panel: '#303b80', ink: '#eef1ff', accent: '#a4efd0', onAccent: '#0d3a2c', danger: '#ff9382',
-    glaze: ['#7fdcb3', '#f39ac7', '#f58b74', '#4fb6c9', '#f5c869', '#c9a184', '#c6df7a', '#83aef5', '#c09bf0', '#6a3fd8'],
-    tint: 0.84, gloss: 0.7,
+    id: 'godis', dark: false, shapes: CANDY, unlock: { by: 'levels', n: 60 }, scene: 'sprinkles',
+    bg: '#ff9fc4', bg2: '#ffc3a6', fg: '#5a1238', panel: '#fffafc', ink: '#5a1238', accent: '#8a4df0', onAccent: '#ffffff', danger: '#c4274a',
+    glaze: ['#f58a44', '#f2c14e', '#a56a3e', '#a27be0', '#43b0e4', '#ee5a9a', '#d8343f', '#4dbb86', '#a3d048', '#4a4f9c'],
+    tint: 0.84, gloss: 1,
+  },
+  {
+    id: 'galax', dark: true, shapes: SPACE, unlock: { by: 'streak', n: 7 }, scene: 'stars',
+    bg: '#130e36', bg2: '#3d1663', fg: '#f0ecff', panel: '#392b74', ink: '#f0ecff', accent: '#7df0d8', onAccent: '#083a33', danger: '#ff8f86',
+    glaze: ['#b06c4c', '#ee5f5f', '#f6dc5e', '#a9b4cf', '#5fce86', '#42bccb', '#f39a3c', '#5d8ff0', '#b185ee', '#f58fc4'],
+    tint: 0.84, gloss: 0.9,
   },
 ];
 
-export const themeById = (id: string): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0];
+/** Themes that were replaced before release, and what took their place. */
+const REPLACED: Record<string, ThemeId> = { pastell: 'godis', lino: 'lava', midvinter: 'jul' };
+export const themeById = (id: string): Theme => THEMES.find((t) => t.id === (REPLACED[id] ?? id)) ?? THEMES[0];
 
 export function isUnlocked(t: Theme, p: { levels: number; bestStreak: number; pro: boolean }): boolean {
   if (p.pro || t.unlock.by === 'free') return true;
@@ -94,6 +114,7 @@ export function applyTheme(t: Theme): void {
   const s = document.documentElement.style;
   for (const [k, v] of Object.entries({
     bg: t.bg, fg: t.fg, panel: t.panel, ink: t.ink, accent: t.accent, 'on-accent': t.onAccent, danger: t.danger,
+    'on-danger': t.dark ? '#2e0d08' : '#ffffff',
     'bg-deep': mix(t.bg, '#000000', 0.28),
     soft: mix(t.panel, t.ink, 0.14),
     edge: mix(t.panel, '#000000', t.dark ? 0.45 : 0.3),

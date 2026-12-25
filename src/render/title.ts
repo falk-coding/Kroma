@@ -1,6 +1,6 @@
 import { WORDMARK } from './shapes.ts';
 import { path, stoneSprite } from './stone.ts';
-import { alpha, mix, type Theme } from './themes.ts';
+import { alpha, type Theme } from './themes.ts';
 
 interface Drifter { x: number; y: number; z: number; f: number; rot: number; vr: number; vx: number; vy: number }
 
@@ -90,11 +90,7 @@ export class TitleView {
       const k = (unit * d.z) / 100;
       g.scale(k, k);
       const p = path(th.shapes[d.f].d);
-      g.fillStyle = alpha('#000000', 0.07 * d.z);
-      g.translate(0, 7);
-      g.fill(p);
-      g.translate(0, -7);
-      g.fillStyle = mix(th.bg, '#ffffff', 0.03 + 0.07 * d.z);
+      g.fillStyle = alpha('#ffffff', 0.03 + 0.07 * d.z);
       g.fill(p);
       g.restore();
     }

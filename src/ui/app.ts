@@ -2,6 +2,7 @@ import { newProgress, START_HINTS, type Progress } from '../game/progress.ts';
 import { createAds, type AdsAdapter, type RewardedPlacement } from '../monetization/ads.ts';
 import { createShop, EntitlementService } from '../monetization/entitlements.ts';
 import { mayShowInterstitial, newAdState, onAdShown, onSolved, type AdState } from '../monetization/policy.ts';
+import { Backdrop } from '../render/backdrop.ts';
 import { applyTheme, isUnlocked, themeById, THEMES, type Theme, type ThemeId } from '../render/themes.ts';
 import { Sound } from '../audio/sound.ts';
 import { load, save } from '../storage/store.ts';
@@ -32,6 +33,7 @@ export class App {
   readonly progress: Progress = load('progress', newProgress());
   readonly settings: Settings;
   readonly sound = new Sound();
+  private backdrop = new Backdrop();
   readonly pro: EntitlementService;
   ads!: AdsAdapter;
   private adState: AdState = load('ads', newAdState());
@@ -48,6 +50,7 @@ export class App {
 
   private constructor(root: HTMLElement) {
     this.root = root;
+    root.before(this.backdrop.canvas);
     this.settings = load<Settings>('settings', {
       sound: true, music: true, haptics: true, bold: false, lang: '', theme: '',
     });
@@ -80,6 +83,7 @@ export class App {
   applySettings(): void {
     save('settings', this.settings);
     applyTheme(this.theme);
+    this.backdrop.show(this.theme);
     this.sound.configure(this.settings.sound, this.settings.music);
     this.screen?.refresh?.();
   }

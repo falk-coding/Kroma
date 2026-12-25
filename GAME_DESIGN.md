@@ -85,12 +85,17 @@ skärmläsare. Typsnitt: Titan One (rubriker, knappar, siffror) och Grandstander
 
 | Tema | Former | Låses upp |
 |---|---|---|
-| Nordisk keramik (ljust) | Geometri | Från start |
+| Keramik (ljust) | Geometri | Från start |
 | Skiffer (mörkt) | Geometri | Från start |
-| Pastellstudio | Geometri | 10 banor i Resan |
-| Botanisk | Växter | 25 banor |
-| Linoleum | Geometri | 60 banor |
-| Midvinter (mörkt) | Växter | 7 dagars svit |
+| Jul, snöfall | Gran, julkula, klapp, pepparkaka … | Från start |
+| Under ytan, bubblor och solstrålar | Fisk, krabba, val, sköldpadda … | 10 banor i Resan |
+| Botanik | Växter | 25 banor |
+| Lava (mörkt), glöd | Eldslåga, vulkan, ädelsten, drakägg … | 40 banor |
+| Godis, strössel | Glass, munk, klubba, karamell … | 60 banor |
+| Galax (mörkt), stjärnhimmel | Planet, raket, tefat, rymdvarelse … | 7 dagars svit |
+
+Varje motivtema har egna tio former och en levande bakgrund. Bakgrunden är lugn, ligger aldrig över brädet och står still när
+systemet ber om mindre rörelse.
 
 Mörkt läge är gratis eftersom det är en tillgänglighetsfråga, inte en belöning.
 

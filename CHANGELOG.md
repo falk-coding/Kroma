@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 1.7.0 – 2026-12-25
+
+- **Fem nya teman: Jul, Under ytan, Lava, Godis och Galax.** Egna former och levande bakgrund (snö, bubblor, glöd, strössel, stjärnor)
+- Pastell, Lino och Midvinter är borttagna. Den som hade ett av dem får Godis, Lava eller Jul
+
 ## 1.6.0 – 2026-12-25
 
 - **Inga automatiska kryss.** Du kryssar själv, och inställningen är borta. Medan en ledtråd visas syns det stenarna utesluter

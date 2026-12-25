@@ -186,7 +186,7 @@ async function returning() {
   await page.getByRole('button', { name: 'Teman' }).click();
   await page.waitForTimeout(300);
   await shot('themes');
-  await page.locator('.theme', { hasText: 'Lino' }).click({ force: true });
+  await page.locator('.theme', { hasText: 'Godis' }).click({ force: true });
   await page.waitForTimeout(300);
   await shot('pro');
   await page.getByRole('button', { name: 'Köp Pro' }).click();
