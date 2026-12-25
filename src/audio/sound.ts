@@ -1,11 +1,11 @@
+import { CHORDS, chordTone, HOME, hz } from './harmony.ts';
+
 /**
  * Every sound is synthesised. No audio files.
- * Tuned to D dorian: an open drone with wind and far-off bells, and effects that always fit on top of it.
+ * D dorian: a pad that slowly changes chord behind a wandering filter, wind and far-off bells.
+ * Effects take their notes from the chord that is playing.
  */
-const D3 = 146.83;
-/** D minor pentatonic. One step per form, so any order of stones sounds good. */
-const SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27, 29, 31, 34, 36];
-const note = (step: number, root = D3) => root * 2 ** (SCALE[Math.max(0, Math.min(SCALE.length - 1, step))] / 12);
+const CHORD_SECONDS = 17;
 
 interface Tone {
   freq: number;
@@ -30,6 +30,9 @@ export class Sound {
   private reverb!: ConvolverNode;
   private noise!: AudioBuffer;
   private droneFilter!: BiquadFilterNode;
+  private pad: { oscs: OscillatorNode[]; amp: GainNode; level: number }[] = [];
+  private chord = HOME;
+  private chordTimer = 0;
   private bellTimer = 0;
   private phraseAt = 0;
   private asked = 0;
@@ -53,6 +56,7 @@ export class Sound {
     if (this.held || (!this.on && !this.musicOn)) return;
     if (this.ctx && this.ctx.state !== 'running' && this.asked && performance.now() - this.asked > 700) {
       clearTimeout(this.bellTimer);
+      clearTimeout(this.chordTimer);
       void this.ctx.close().catch(() => {});
       this.ctx = null;
     }
@@ -108,17 +112,18 @@ export class Sound {
 
   // ---- Game events
 
-  /** Stone on wood, then the form's own note over a low thump. The board's warmth opens the drone. */
-  place(form: number, filled: number): void {
+  /** Stone on wood over a low D. The notes climb the chord as the board fills. */
+  place(filled: number): void {
+    const step = 3 + filled * 6;
     this.knock(720, 0.09, 0.42);
-    this.tone({ freq: 165, to: 78, decay: 0.14, gain: 0.45 });
-    this.pluck(note(form + 3), 0.03, 0.2);
-    this.pluck(note(form + 5), 0.1, 0.1);
+    this.tone({ freq: hz(0), to: hz(-12), decay: 0.16, gain: 0.45 });
+    this.pluck(this.note(step), 0.03, 0.2);
+    this.pluck(this.note(step + 2), 0.12, 0.1);
     this.warmth(filled);
   }
   cross(i = 0): void {
     this.knock(2100 + (i % 6) * 160, 0.035, 0.2);
-    this.tone({ freq: 480 + (i % 6) * 40, to: 340, type: 'triangle', decay: 0.05, gain: 0.08 });
+    this.tone({ freq: this.note(4 + (i % 6)), type: 'triangle', decay: 0.09, gain: 0.08 });
   }
   /** Soft rubber eraser: two short strokes. */
   erase(): void {
@@ -126,40 +131,74 @@ export class Sound {
     this.knock(720, 0.09, 0.18, 0.075);
   }
   bounce(): void {
-    this.tone({ freq: 150, to: 100, type: 'triangle', decay: 0.13, gain: 0.3 });
+    this.tone({ freq: hz(0), to: hz(-5), type: 'triangle', decay: 0.13, gain: 0.3 });
     this.knock(420, 0.05, 0.16, 0.05);
   }
   wrong(): void {
-    this.tone({ freq: 130, to: 82, type: 'triangle', decay: 0.3, gain: 0.35 });
-    this.tone({ freq: note(1), to: note(0), type: 'triangle', at: 0.05, decay: 0.4, gain: 0.1, reverb: 0.5 });
+    this.tone({ freq: hz(-5), to: hz(-12), type: 'triangle', decay: 0.3, gain: 0.35 });
+    this.tone({ freq: this.note(1), to: this.note(0), type: 'triangle', at: 0.05, decay: 0.4, gain: 0.1, reverb: 0.5 });
     this.knock(380, 0.07, 0.2);
   }
   hint(): void {
-    [7, 9, 12].forEach((s, i) => this.pluck(note(s), i * 0.08, 0.13));
+    [5, 7, 9].forEach((s, i) => this.pluck(this.note(s), i * 0.08, 0.13));
   }
-  /** One note per hopping stone, then a chord with bass. */
-  win(forms: number[], step: number): void {
-    [...forms].sort((a, b) => a - b).forEach((f, i) => this.pluck(note(f + 3), i * step, 0.17, (i / forms.length - 0.5) * 0.9));
-    const at = forms.length * step + 0.05;
-    [0, 2, 3, 5, 7, 8].forEach((v, i) =>
-      this.tone({ freq: note(v), type: 'triangle', at: at + i * 0.012, attack: 0.02, decay: 1.8, gain: 0.1, pan: i % 2 ? 0.35 : -0.35, reverb: 0.6 }));
-    this.tone({ freq: 73.4, to: 36.7, at, attack: 0.008, decay: 1.2, gain: 0.45 });
-    [10, 12, 14].forEach((s, i) => this.pluck(note(s), at + 0.2 + i * 0.09, 0.08));
+  /** The music goes home to D minor. One rising note per hopping stone, then the same chord with bass. */
+  win(count: number, step: number): void {
+    this.setChord(HOME, 0.15);
+    for (let i = 0; i < count; i++) this.pluck(this.note(2 + (i * 7) / Math.max(1, count - 1)), i * step, 0.17, (i / count - 0.5) * 0.9);
+    const at = count * step + 0.05;
+    [0, 7, 12, 15, 19, 22].forEach((v, i) =>
+      this.tone({ freq: hz(v), type: 'triangle', at: at + i * 0.012, attack: 0.02, decay: 2.2, gain: 0.1, pan: i % 2 ? 0.35 : -0.35, reverb: 0.6 }));
+    this.tone({ freq: hz(-12), to: hz(-24), at, attack: 0.008, decay: 1.2, gain: 0.45 });
+    [27, 31, 36].forEach((v, i) => this.pluck(hz(v), at + 0.2 + i * 0.09, 0.08));
   }
   letter(i: number): void {
     this.knock(1500, 0.05, 0.2);
-    this.pluck(note(i * 2 + 2), 0, 0.24);
+    this.pluck(this.note(i * 2 + 2), 0, 0.24);
   }
   ui(): void {
     this.knock(1500, 0.05, 0.18);
-    this.tone({ freq: 420, to: 300, type: 'triangle', decay: 0.07, gain: 0.12 });
+    this.tone({ freq: this.note(5), to: this.note(4), type: 'triangle', decay: 0.07, gain: 0.12 });
   }
   /** 0..1. The music opens up as the board fills. */
   warmth(v: number): void {
-    if (this.ctx) this.droneFilter.frequency.setTargetAtTime(420 + v * 1000, this.ctx.currentTime, 0.8);
+    if (this.ctx) this.droneFilter.frequency.setTargetAtTime(620 + v * 700, this.ctx.currentTime, 0.8);
   }
 
   // ---- Building blocks
+
+  /** A note from the chord that is playing right now. */
+  private note(step: number): number {
+    return hz(chordTone(this.chord, step));
+  }
+
+  /** Voices fade over to the new chord one after another. */
+  private setChord(chord: number, stagger = 1.1): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    clearTimeout(this.chordTimer);
+    this.chordTimer = window.setTimeout(() => {
+      // Out and home again, never the same twice in a row
+      const away = CHORDS.map((_, i) => i).filter((i) => i !== HOME && i !== this.chord);
+      this.setChord(!this.musicOn || (this.chord !== HOME && Math.random() < 0.45) ? HOME : away[Math.floor(Math.random() * away.length)]);
+    }, CHORD_SECONDS * 1000);
+    if (chord === this.chord) return;
+    const from = CHORDS[this.chord];
+    this.chord = chord;
+    CHORDS[chord].forEach((semi, i) => {
+      if (semi === from[i]) return;
+      const { oscs, amp, level } = this.pad[i];
+      const t = ctx.currentTime + i * stagger;
+      const fade = Math.min(0.5, stagger);
+      amp.gain.cancelScheduledValues(ctx.currentTime);
+      amp.gain.setTargetAtTime(0, t, fade / 4);
+      for (const o of oscs) {
+        o.frequency.cancelScheduledValues(ctx.currentTime);
+        o.frequency.setValueAtTime(hz(semi), t + fade * 1.5);
+      }
+      amp.gain.setTargetAtTime(level, t + fade * 1.5, fade * 1.4);
+    });
+  }
 
   private tone(o: Tone): void {
     const ctx = this.ctx;
@@ -257,33 +296,70 @@ export class Sound {
     this.ambience(ctx);
   }
 
-  /** The same family as Skarv: breathing drone, wind, sparse bells. Brighter, so phone speakers carry it. */
+  /** The same family as Skarv: breathing pad, wind, sparse bells. Brighter, so phone speakers carry it. */
   private ambience(ctx: AudioContext): void {
-    this.droneFilter = ctx.createBiquadFilter();
-    this.droneFilter.type = 'lowpass';
-    this.droneFilter.frequency.value = 420;
-    this.droneFilter.Q.value = 0.6;
-    this.droneFilter.connect(this.music);
-    const voices: [freq: number, type: OscillatorType, gain: number, lfo: number][] = [
-      [73.42, 'sawtooth', 0.04, 0.031], [73.6, 'sawtooth', 0.04, 0.043], [110, 'triangle', 0.06, 0.057],
-      [146.5, 'triangle', 0.05, 0.071], [220.3, 'triangle', 0.045, 0.047], [261.6, 'sine', 0.03, 0.037],
-      [293.4, 'sine', 0.03, 0.023], [349.2, 'sine', 0.022, 0.029],
+    const lfo = (rate: number, depth: number, to: AudioParam) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = rate;
+      const amount = ctx.createGain();
+      amount.gain.value = depth;
+      osc.connect(amount).connect(to);
+      osc.start();
+      return osc;
+    };
+    const f = (this.droneFilter = ctx.createBiquadFilter());
+    f.type = 'lowpass';
+    f.frequency.value = 620;
+    f.Q.value = 5;
+    f.connect(this.music);
+    // The cutoff sweeps in cents, so it moves evenly to the ear. The third LFO bends the speed of the first:
+    // the sweep wanders and never repeats itself.
+    const sweep = lfo(0.042, 1050, f.detune);
+    lfo(0.0131, 650, f.detune);
+    lfo(0.0077, 0.018, sweep.frequency);
+
+    // Bass that never moves
+    const bass: [freq: number, type: OscillatorType, gain: number, rate: number][] = [
+      [73.42, 'sawtooth', 0.04, 0.031], [73.6, 'sawtooth', 0.04, 0.043], [110, 'triangle', 0.06, 0.057], [146.83, 'triangle', 0.045, 0.071],
     ];
-    for (const [freq, type, gain, rate] of voices) {
+    for (const [freq, type, gain, rate] of bass) {
       const osc = ctx.createOscillator();
       osc.type = type;
       osc.frequency.value = freq;
       const amp = ctx.createGain();
       amp.gain.value = gain;
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = rate;
-      const depth = ctx.createGain();
-      depth.gain.value = gain * 0.6;
-      lfo.connect(depth).connect(amp.gain);
-      osc.connect(amp).connect(this.droneFilter);
+      lfo(rate, gain * 0.6, amp.gain);
+      osc.connect(amp).connect(f);
       osc.start();
-      lfo.start();
     }
+
+    // Four chord voices, each a slightly detuned pair, breathing and drifting sideways at their own pace
+    this.chord = HOME;
+    this.pad = CHORDS[HOME].map((semi, i) => {
+      const level = 0.03 - i * 0.004;
+      const amp = ctx.createGain();
+      amp.gain.value = level;
+      const breath = ctx.createGain();
+      lfo(0.029 + i * 0.011, 0.4, breath.gain);
+      const oscs = [-4, 4].map((cents) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.value = hz(semi);
+        osc.detune.value = cents;
+        osc.connect(amp);
+        osc.start();
+        return osc;
+      });
+      amp.connect(breath);
+      if (ctx.createStereoPanner) {
+        const pan = ctx.createStereoPanner();
+        lfo(0.037 + i * 0.009, 0.55, pan.pan);
+        breath.connect(pan).connect(f);
+      } else breath.connect(f);
+      return { oscs, amp, level };
+    });
+    this.setChord(HOME);
+
     const wind = ctx.createBufferSource();
     wind.buffer = this.noise;
     wind.loop = true;
@@ -302,14 +378,14 @@ export class Sound {
     wind.start();
     gust.start();
 
-    // Bells wander up and down the scale in short phrases
+    // Bells wander up and down the chord in short phrases
     const bells = () => {
       this.bellTimer = window.setTimeout(bells, 2600 + Math.random() * 4200);
       if (!this.musicOn) return;
-      this.phraseAt = Math.max(3, Math.min(11, this.phraseAt + Math.floor(Math.random() * 7) - 3));
+      this.phraseAt = Math.max(4, Math.min(9, this.phraseAt + Math.floor(Math.random() * 7) - 3));
       const count = 1 + Math.floor(Math.random() * 3);
       const pan = Math.random() * 1.2 - 0.6;
-      for (let i = 0; i < count; i++) this.pluck(note(this.phraseAt + i * (Math.random() < 0.5 ? 1 : -1)), i * 0.42, 0.055 / (1 + i * 0.4), pan, this.music);
+      for (let i = 0; i < count; i++) this.pluck(this.note(this.phraseAt + i * (Math.random() < 0.5 ? 1 : -1)), i * 0.42, 0.055 / (1 + i * 0.4), pan, this.music);
     };
     clearTimeout(this.bellTimer);
     this.phraseAt = 7;

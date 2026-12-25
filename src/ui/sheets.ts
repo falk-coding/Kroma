@@ -124,7 +124,7 @@ export function proDialog(app: App): void {
   const finish = () => {
     document.querySelectorAll('dialog').forEach((x) => x.close());
     toast(t.proOn);
-    app.sound.win([0, 2, 4], 0.1);
+    app.sound.win(3, 0.1);
     app.reload();
   };
   const err = h('p', { class: 'error', role: 'alert' });

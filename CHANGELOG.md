@@ -1,5 +1,10 @@
 # Ändringslogg
 
+## 1.3.0 – 2026-12-25
+
+- **Musik:** långsamma, vandrande filtersvep, ackord som byts över tid och stämmor som rör sig i sidled
+- **Ljud i skala:** stenar, kryss, ledtråd och vinst spelar toner ur ackordet som ligger just då. Stenarna klättrar mot slutet av banan
+
 ## 1.2.0 – 2026-12-25
 
 - **Ett tryck kryssar, dubbeltryck lägger stenen.** Verktygsväljaren är borta. Långtryck och högerklick lägger också en sten

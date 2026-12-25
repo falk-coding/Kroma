@@ -125,7 +125,6 @@ function gameScreen(app: App, round: Round): Screen {
 
   // ---- Moves
   const filled = () => s.stones.length / n;
-  const formIndex = (cell: number) => view.look[puzzle.regions[cell]];
 
   function changed(origin?: number): void {
     sync(origin);
@@ -138,7 +137,7 @@ function gameScreen(app: App, round: Round): Screen {
     const r = s.place(cell);
     switch (r.type) {
       case 'placed':
-        sound.place(formIndex(cell), filled());
+        sound.place(filled());
         app.buzz(12);
         if (r.conflicts.length) {
           sound.bounce();
@@ -484,7 +483,7 @@ function gameScreen(app: App, round: Round): Screen {
     const order = s.stones;
     setTimeout(() => {
       if (destroyed) return;
-      sound.win(order.map(formIndex), HOP);
+      sound.win(order.length, HOP);
       view.celebrate(order, HOP);
       order.forEach((c, i) => setTimeout(() => !destroyed && view.burst(c, 14, 1.5), i * HOP * 1000 + 180));
       app.buzz([20, 60, 20, 60, 50]);
