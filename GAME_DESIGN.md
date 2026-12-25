@@ -48,7 +48,7 @@ Allt styrs av en heltals-PRNG, så samma seed ger samma bana på alla enheter.
 ## Spellägen
 | | Resan | Dagens | Zen |
 |---|---|---|---|
-| Banor | 200 förbakade i 10 kapitel, sedan oändligt via seed | En per datum, svårare mot helgen | Valfri storlek 5–9 och svårighet |
+| Banor | 500 förbakade, sedan svåra bräden vridna och speglade till 2600, sedan oändligt via seed | En per datum, svårare mot helgen | Valfri storlek 5–9 och svårighet |
 | Liv | 3 | 3 | Inga |
 | Tid | Mäts, pressar aldrig | Mäts, kan delas | Mäts inte |
 | Fel sten | Kostar ett liv om den är *logiskt* fel | Samma | Ligger kvar, krockar markeras |
@@ -56,6 +56,10 @@ Allt styrs av en heltals-PRNG, så samma seed ger samma bana på alla enheter.
 En sten som syns krocka med en annan studsar bara tillbaka: feltryck kostar aldrig liv. Banorna 1 och 2 kostar aldrig liv.
 
 **Stjärnor:** 3 utan fel och ledtrådar, minus en för varje, lägst 1.
+
+## Svårighetsgrad 1–10
+Varje slutledning ger poäng efter hur svår den är (1, 3, 8 eller 14). Summan översätts till 1–10 i `difficulty()` och visas vid brädets
+övre hörn. Bana 1–200 klättrar från 1 till 9. Bana 201–500 går i vågor om tio: stigning, en lugnare 8×8, brantare stigning och en topp på 10×10.
 
 ## Inmatning
 - Ett tryck kryssar rutan, ett till tar bort krysset. **Dubbeltryck lägger en sten.** Långtryck eller högerklick gör samma sak.

@@ -178,3 +178,12 @@ export function rate(p: Board): Rating {
   const solution = [...l.stones].sort((a, b) => a - b).map((c) => c % p.size);
   return { solvable: l.solved, tier, score, solution };
 }
+
+/** Lowest score for difficulty 2, 3 … 10. */
+const STEPS = [8, 13, 18, 24, 31, 39, 48, 60, 80];
+
+/** 1–10, from how many and how hard deductions the board takes. */
+export function difficulty(p: Board): number {
+  const { score } = rate(p);
+  return 1 + STEPS.filter((s) => score >= s).length;
+}

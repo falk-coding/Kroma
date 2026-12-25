@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { generate, isConnected } from '../src/game/generator.ts';
 import { JOURNEY } from '../src/game/journey-data.ts';
-import { decode, journeyPuzzle } from '../src/game/journey.ts';
-import { rate } from '../src/game/logic.ts';
+import { BEYOND } from '../src/game/beyond-data.ts';
+import { decode, journeyPuzzle, turned } from '../src/game/journey.ts';
+import { difficulty, rate } from '../src/game/logic.ts';
 import { conflictPairs, isSolved, sees, solutionCells, type Puzzle } from '../src/game/rules.ts';
 import { findSolutions, hasUniqueSolution } from '../src/game/solver.ts';
 
@@ -54,7 +55,7 @@ describe('solver', () => {
 });
 
 describe('generator', () => {
-  it.each([4, 5, 6, 7, 8, 9])('makes unique, connected, guess-free %ix%i boards', (size) => {
+  it.each([4, 5, 6, 7, 8, 9, 10])('makes unique, connected, guess-free %ix%i boards', (size) => {
     for (let s = 0; s < 30; s++) expectSound(generate({ size, seed: `t${s}` }));
   });
   it('is deterministic per seed', () => {
@@ -91,9 +92,31 @@ describe('journey', () => {
     expect(avg(9)).toBeGreaterThan(avg(5));
     expect(avg(9)).toBeGreaterThan(avg(8));
   });
-  it('continues forever past the baked levels', () => {
+  it('continues forever past the first 200 levels', () => {
     for (let l = 201; l <= 210; l++) expectSound(journeyPuzzle(l));
     expect(journeyPuzzle(205)).toEqual(journeyPuzzle(205));
+    for (const l of [501, 510, 801, 1234, 2600, 2601, 2610, 1_000_000]) expectSound(journeyPuzzle(l));
+  });
+  it('has 300 tougher levels after that, with a 10×10 every tenth level', () => {
+    for (const l of BEYOND) expectSound(decode(l));
+    const avg = (from: number) =>
+      Array.from({ length: 100 }, (_, i) => rate(journeyPuzzle(from + i)).score).reduce((a, b) => a + b) / 100;
+    expect(avg(201)).toBeGreaterThan(avg(101));
+    expect(avg(301)).toBeGreaterThan(avg(201));
+    expect(avg(401)).toBeGreaterThan(avg(301));
+    for (let l = 210; l <= 500; l += 10) expect(journeyPuzzle(l).size).toBe(10);
+  });
+  it('never repeats a board in the first 2600 levels', () => {
+    const keys = new Set([...JOURNEY, ...BEYOND, ...[1, 2, 3, 4, 5, 6, 7].flatMap((k) => BEYOND.map((l) => turned(l, k)))]
+      .map((l) => decode(l)).map((p) => p.solution.join() + '|' + p.regions.map((r) => p.regions.indexOf(r)).join()));
+    expect(keys.size).toBe(2600);
+  });
+  it('rates difficulty from 1 to 10', () => {
+    const all = Array.from({ length: 500 }, (_, i) => difficulty(journeyPuzzle(i + 1)));
+    expect(all[0]).toBe(1);
+    expect(new Set(all).size).toBe(10);
+    expect(Math.max(...all)).toBe(10);
+    expect(all[499]).toBe(10);
   });
 });
 

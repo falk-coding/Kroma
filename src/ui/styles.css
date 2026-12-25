@@ -110,13 +110,19 @@ dialog :focus-visible { outline-color: var(--ink); }
 .actions { display: grid; gap: 0.7rem; }
 
 /* Game */
-.game { --side: min(100vw - 1.4rem, 640px, 100dvh - 215px); height: 100dvh; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); justify-items: center; align-items: center; gap: 0.4rem;
+.game { --side: min(100vw - 1.4rem, 640px, 100dvh - 250px); height: 100dvh; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); justify-items: center; align-items: center; gap: 0.4rem;
   padding: calc(0.25rem + env(safe-area-inset-top)) 0.7rem calc(0.8rem + env(safe-area-inset-bottom)); overflow: hidden; }
 .game .topbar, .dock { position: relative; z-index: 1; }
 .game .topbar { width: min(100%, 640px); }
 .game .topbar h1 { font-size: 2rem; }
 .game .topbar h1.long { font-size: 1.45rem; }
 .board { display: block; --full: calc(var(--side) * (1 + 2 * var(--bleed))); width: var(--full); height: var(--full); margin: calc(var(--side) * var(--bleed) * -1); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: filter 0.2s; }
+.board-wrap { position: relative; }
+/* Difficulty, just outside the board's top right corner. Green to red. */
+.heat { position: absolute; right: 0.2rem; bottom: calc(100% + 0.35rem); display: flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.7rem 0.15rem 0.45rem; border-radius: 1rem; background: var(--panel); color: var(--ink); font-family: var(--display); line-height: 1; pointer-events: none; }
+.heat svg { width: 1.4rem; height: 1.4rem; color: hsl(calc(120 - 120 * var(--heat)) 68% 42%); }
+.heat b { font-weight: 400; font-size: 1.15rem; }
+.heat small { font-size: 0.8rem; opacity: 0.75; }
 .board:focus-visible { outline: none; } /* the canvas draws its own cursor */
 .over .topbar .btn:last-child { visibility: hidden; }
 .veiled .board { filter: blur(22px); }
@@ -161,7 +167,7 @@ dialog :focus-visible { outline-color: var(--ink); }
 
 /* Wide and low: board to the left, tools to the right */
 @media (min-aspect-ratio: 5/4) and (min-width: 700px) {
-  .game { --side: min(100dvh - 7rem, 100vw - 26rem, 780px); grid-template: auto 1fr / auto minmax(280px, 340px); justify-content: center; column-gap: 2.5rem; }
+  .game { --side: min(100dvh - 9.5rem, 100vw - 26rem, 780px); grid-template: auto 1fr / auto minmax(280px, 340px); justify-content: center; column-gap: 2.5rem; }
   .game .topbar { grid-column: 1 / -1; width: 100%; }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 5/4) {
@@ -169,7 +175,7 @@ dialog :focus-visible { outline-color: var(--ink); }
   .title-menu { gap: 0.8rem; }
   .title-menu .play { min-height: 72px; }
   .btn.tile { min-height: 86px; }
-  .game { --side: calc(100dvh - 5.7rem); padding-bottom: 0.4rem; column-gap: 1.25rem; }
+  .game { --side: calc(100dvh - 7.6rem); padding-bottom: 0.4rem; column-gap: 1.25rem; }
 }
 @media (max-width: 380px) {
   .preview { width: 140px; }

@@ -32,6 +32,7 @@ export const icon = {
   restart: stroke('M5 12a7.200 7.200 0 1 0 2.400-5.400M7.800 2.800v4.400h4.400'),
   check: stroke('M4.500 12.800l5 5L19.500 7'),
   tap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 2.500a2 2 0 0 1 2 2V10h6.500a3.500 3.500 0 0 1 3.500 3.500V17a5 5 0 0 1-5 5h-3.500a5 5 0 0 1-3.800-1.700L4 15.200a1.800 1.800 0 0 1 2.500-2.500L7 13V4.500a2 2 0 0 1 2-2z"/></svg>',
+  chili: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.200 7.200c2.300-1.200 5.300.200 5.300 3.300 0 6.300-7.200 11.300-17.300 10.900-.900 0-1-1.200-.200-1.500 5.200-1.700 7.300-4.300 8.300-8.400.500-2.200 1.800-3.600 3.900-4.300z"/><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="M17.200 5.600c0-1.600.700-2.700 2-3.300"/></svg>',
   help: stroke('M8.300 8.600a3.800 3.800 0 1 1 5.600 3.300c-1.200.700-1.900 1.400-1.900 2.800M12 19.600v.100'),
   ad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4.500 4.200v7.600L16 12z"/></svg>',
   sound: stroke('M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6a8.500 8.500 0 0 1 0 12', '<path fill="currentColor" d="M3.500 9.500h3.500L11.500 5.500v13L7 14.500H3.500z"/>'),

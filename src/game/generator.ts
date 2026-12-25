@@ -21,7 +21,7 @@ const MAX_ATTEMPTS = 400;
  * solved without guessing. If the wanted tier is never hit, the closest valid puzzle is returned.
  */
 export function generate({ size, seed, minTier = 1, maxTier = 4 }: Target): Generated {
-  if (size < 4 || size > 9) throw new RangeError(`Unsupported size ${size}`);
+  if (size < 4 || size > 10) throw new RangeError(`Unsupported size ${size}`);
   const rng = new Rng(seed);
   let best: Generated | null = null;
   let bestMiss = Infinity;

@@ -1,5 +1,6 @@
 import { dailyNumber, dailyPuzzle } from '../game/daily.ts';
 import { applyHint, getHint, type Hint } from '../game/hints.ts';
+import { difficulty } from '../game/logic.ts';
 import { journeyPuzzle } from '../game/journey.ts';
 import { recordWin, type Mode, type Progress } from '../game/progress.ts';
 import { unitCells, type Puzzle, type Unit } from '../game/rules.ts';
@@ -75,6 +76,9 @@ function gameScreen(app: App, round: Round): Screen {
   hintBtn.append(badge);
   // Level 1 shows the rules, level 2 the two gestures. After that only the buttons you need.
   const tools = tutorial === 1 ? rulePictures(app) : tutorial === 2 ? gestures(app) : h('div', { class: 'tools' }, undoBtn, hintBtn);
+  const heat = difficulty(puzzle);
+  const heatEl = h('div', { class: 'heat', role: 'img', 'aria-label': t.level10(heat), html: `${icon.chili}<b>${heat}</b><small>/10</small>` });
+  heatEl.style.setProperty('--heat', String((heat - 1) / 9));
   const dock = h('div', { class: 'dock' }, tools);
   const el = h(
     'main',
@@ -83,7 +87,7 @@ function gameScreen(app: App, round: Round): Screen {
       button('round', '', () => app.home(), { icon: icon.back, aria: t.back }),
       h('h1', { class: round.title.length > 3 ? 'long' : '', 'aria-label': round.level ? t.level(round.level) : round.title }, round.title), timeEl, mode !== 'zen' && !tutorial && livesEl,
       button('round', '', () => pause(), { icon: icon.pause, aria: t.pause })),
-    h('div', { class: 'board-wrap' }, canvas),
+    h('div', { class: 'board-wrap' }, canvas, !tutorial && heatEl),
     dock,
   );
 

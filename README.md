@@ -21,7 +21,7 @@ npm run build        # skarpt bygge till dist/
 | `npm run build:demo` | Låtsas | Låtsas | Visa och testa flödet |
 
 `npm run e2e` spelar igenom demobygget i en riktig webbläsare (kräver Playwright, kör `build:demo` först).
-`npm run bake` bakar om Resans 200 banor. Gör det inte efter lansering: spelarnas sparade banor pekar på bannummer.
+`npm run bake` bakar om Resans 500 banor (cirka en minut). Gör det inte efter lansering: spelarnas sparade banor pekar på bannummer.
 
 ## Kodens delar
 

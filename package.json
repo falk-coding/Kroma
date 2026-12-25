@@ -1,6 +1,6 @@
 {
   "name": "kroma",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -13,7 +13,7 @@
     "build:demo": "tsc --noEmit && vite build --mode demo",
     "build:crazygames": "tsc --noEmit && vite build --mode crazygames",
     "preview": "vite preview",
-    "bake": "node scripts/bake-journey.ts",
+    "bake": "node scripts/bake-journey.ts && node scripts/bake-beyond.ts",
     "e2e": "node scripts/smoke.mjs"
   },
   "devDependencies": {

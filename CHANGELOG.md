@@ -1,5 +1,12 @@
 # Ändringslogg
 
+## 1.4.0 – 2026-12-25
+
+- **300 nya, svårare banor** (201–500) i vågor: stigning, en lugnare bana och ett 10×10-bräde var tionde bana
+- Banorna tar fortfarande aldrig slut: därefter kommer de svåra brädena vridna och speglade, sedan nya från bannumret
+- **Svårighetsgrad 1–10** med en chilifrukt vid brädets övre hörn, i alla spellägen
+- En tionde färg och form i varje tema
+
 ## 1.3.2 – 2026-12-25
 
 - Ackorden från Skarv (Dm7 – B♭ – F – C6), en oktav lägre

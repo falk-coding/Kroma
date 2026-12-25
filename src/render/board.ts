@@ -3,7 +3,7 @@ import type { Puzzle } from '../game/rules.ts';
 import { roundedPath, traceRegion } from './outline.ts';
 import { Particles } from './particles.ts';
 import { path, stoneSprite } from './stone.ts';
-import { alpha, fieldColor, mix, type Theme } from './themes.ts';
+import { alpha, fieldColor, isDeep, mix, type Theme } from './themes.ts';
 
 export type CellLook = 'empty' | 'cross' | 'auto' | 'locked' | 'stone';
 
@@ -30,7 +30,7 @@ export interface Overlay {
 
 /** Which form and glaze each region gets: stable per puzzle, varied between puzzles. */
 export function dress(p: Puzzle): number[] {
-  return new Rng(p.regions.join('')).shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, p.size);
+  return new Rng(p.regions.join('')).shuffle(p.size > 9 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, p.size);
 }
 
 /** Extra canvas around the tray, as a share of the tray, so particles can fly past the edge. */
@@ -325,7 +325,7 @@ export class BoardView {
         g.translate(x + dx, y);
         g.lineCap = 'round';
         g.lineWidth = cell * (c.look === 'auto' ? 0.065 : 0.1);
-        g.strokeStyle = c.look === 'locked' ? t.danger : mix(field, t.dark ? '#ffffff' : '#000000', t.dark ? 0.6 : 0.52);
+        g.strokeStyle = c.look === 'locked' ? t.danger : isDeep(field) || t.dark ? mix(field, '#ffffff', 0.6) : mix(field, '#000000', 0.52);
         g.globalAlpha = c.look === 'auto' ? 0.6 : 1;
         const a = Math.min(1, c.x * 2), b = Math.max(0, c.x * 2 - 1);
         g.beginPath();
