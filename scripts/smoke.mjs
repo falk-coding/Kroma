@@ -42,6 +42,7 @@ async function tapCell(page, size, cell, opts = {}) {
   const pad = side * 0.022, c = (side - 2 * pad) / size;
   await page.mouse.click(b.x + pad + ((cell % size) + 0.5) * c, b.y + pad + (Math.floor(cell / size) + 0.5) * c, opts);
 }
+const stoneAt = (page, size, cell) => tapCell(page, size, cell, { clickCount: 2 });
 const progress = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('kroma:progress') ?? '{}'));
 
 const { journeyPuzzle } = await import('../src/game/journey.ts');
@@ -50,7 +51,7 @@ const cells = (p) => p.solution.map((c, r) => r * p.size + c);
 
 async function solve(page, p) {
   for (const c of cells(p)) {
-    await tapCell(page, p.size, c);
+    await stoneAt(page, p.size, c);
     await page.waitForTimeout(60);
   }
   await page.locator('.win').waitFor({ timeout: 6000 }).catch(async (e) => {
@@ -69,17 +70,18 @@ async function firstRun() {
   await shot('tutorial1');
   const p1 = journeyPuzzle(1);
   await tapCell(page, 4, p1.solution[0]);
+  await page.waitForTimeout(500);
+  check((await page.locator('.win').count()) === 0 && (await progress(page)).sessions['j:1'].marks[p1.solution[0]] === '1', 'one tap crosses');
+  await stoneAt(page, 4, p1.solution[0]);
   await page.waitForTimeout(450);
   await shot('tutorial1-first');
-  for (const c of cells(p1).slice(1)) await tapCell(page, 4, c);
+  for (const c of cells(p1).slice(1)) await stoneAt(page, 4, c);
   await page.waitForTimeout(700);
   await shot('win-moment');
   await page.locator('.win').waitFor();
   await shot('win');
   await page.getByRole('button', { name: 'Nästa bana' }).click();
-  await page.locator('.seg.pulse', { hasText: 'Kryss' }).waitFor();
-  check(true, 'level 2 points at the cross tool');
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(1400);
   await shot('tutorial2');
   await solve(page, journeyPuzzle(2));
   await page.getByRole('button', { name: 'Nästa bana' }).click();
@@ -97,6 +99,10 @@ async function firstRun() {
   const wrong = p3.regions.findIndex((_, c) => s.shown(c) === 'empty' && !s.isSolution(c));
   if (wrong >= 0) {
     await tapCell(page, 5, wrong);
+    await page.waitForTimeout(100);
+    check((await page.locator('.lives i.on').count()) === 3, 'crossing never costs a life');
+    await page.waitForTimeout(400);
+    await stoneAt(page, 5, wrong);
     await page.waitForTimeout(150);
     await shot('wrong');
     check((await page.locator('.lives i.on').count()) === 2, 'a wrong stone costs a life');
@@ -215,7 +221,7 @@ async function lives() {
   const p = journeyPuzzle(48);
   const wrong = p.regions.map((_, c) => c).filter((c) => !cells(p).includes(c)).slice(0, 3);
   for (const c of wrong) {
-    await tapCell(page, p.size, c);
+    await stoneAt(page, p.size, c);
     await page.waitForTimeout(80);
   }
   await page.getByRole('heading', { name: 'Slut på liv' }).waitFor();
@@ -240,7 +246,12 @@ async function input() {
   const marks = async () => Object.values((await progress(page)).sessions)[0]?.marks ?? '';
   const count = (m, x) => [...m].filter((y) => y === x).length;
   await tapCell(page, 9, 40, { button: 'right' });
-  check(count(await marks(), '1') === 1, 'right click crosses');
+  check((await marks())[40] === '2', 'right click places a stone');
+  await tapCell(page, 9, 40);
+  check((await marks()) === '', 'one tap lifts a stone in zen');
+  await page.waitForTimeout(400);
+  await tapCell(page, 9, 40);
+  check((await marks())[40] === '1', 'one tap crosses at once');
   const b = await page.locator('.board').boundingBox();
   await page.mouse.move(b.x + b.width * 0.12, b.y + b.height * 0.12);
   await page.mouse.down();
@@ -249,8 +260,8 @@ async function input() {
   check(count(await marks(), '1') === 10, 'a quick drag crosses the whole row');
   await page.keyboard.press('z');
   check(count(await marks(), '1') === 1, 'undo takes the whole stroke');
-  await tapCell(page, 9, 20);
-  await tapCell(page, 9, 24);
+  await stoneAt(page, 9, 20);
+  await stoneAt(page, 9, 24);
   await page.waitForTimeout(700);
   await shot('conflict');
   check(count(await marks(), '2') === 2, 'zen keeps clashing stones');
@@ -261,15 +272,17 @@ async function input() {
   check((await marks())[1] === '1' || (await marks())[1] === '0', 'keyboard reaches the board');
   await page.waitForTimeout(300);
   await shot('game');
-  // Double tap in cross mode places a stone
   await page.getByRole('button', { name: 'Paus' }).click();
   await page.waitForTimeout(200);
   await page.getByRole('button', { name: 'Rensa' }).click();
   await page.locator('.game:not(.veiled)').waitFor();
   check((await marks()) === '', 'clear empties the board');
-  await page.getByRole('radio', { name: 'Kryss' }).click();
-  await tapCell(page, 9, 60, { clickCount: 2 });
-  check((await marks())[60] === '2', 'double tap places a stone in cross mode');
+  await stoneAt(page, 9, 60);
+  check((await marks())[60] === '2', 'double tap places a stone');
+  await page.keyboard.press('z');
+  check((await marks()) === '', 'a double tap is one move to undo');
+  await tapCell(page, 9, 60, { clickCount: 3 });
+  check((await marks())[60] === '2', 'a stray third tap does nothing');
   await ctx.close();
 
   const touch = await open('touch', { ...devices['iPhone 13'] }, veteran);
@@ -277,11 +290,12 @@ async function input() {
   await touch.page.waitForTimeout(300);
   const box = await touch.page.locator('.board').boundingBox();
   const cdp = await touch.ctx.newCDPSession(touch.page);
-  const at = { x: box.x + box.width * 0.13, y: box.y + box.height * 0.13 };
+  const first = journeyPuzzle(48).solution[0];
+  const at = { x: box.x + box.width * (0.08 + (0.84 * (first + 0.5)) / 7) , y: box.y + box.height * 0.13 };
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-  await touch.page.waitForTimeout(500);
+  await touch.page.waitForTimeout(600);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  check((await progress(touch.page)).sessions['j:48']?.marks[0] === '1', 'long press crosses');
+  check((await progress(touch.page)).sessions['j:48']?.marks[first] === '2', 'long press places a stone');
   await touch.ctx.close();
 
   const land = await open('land', { viewport: { width: 844, height: 390 } }, { ...veteran, settings: { theme: 'botanisk', bold: true } });
@@ -290,7 +304,7 @@ async function input() {
   await land.page.getByRole('button', { name: /Fortsätt/ }).click();
   await land.page.waitForTimeout(300);
   const lp = journeyPuzzle(48);
-  for (const c of cells(lp).slice(0, 4)) await tapCell(land.page, lp.size, c);
+  for (const c of cells(lp).slice(0, 4)) await stoneAt(land.page, lp.size, c);
   await land.page.waitForTimeout(900);
   await land.shot('game');
   await land.ctx.close();

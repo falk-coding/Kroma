@@ -38,6 +38,15 @@ export function settingsDialog(app: App, onclose?: () => void): void {
   ], { onclose, closeLabel: t.close });
 }
 
+/** One tap: cross. Two taps: stone. */
+export function gestures(app: App): HTMLElement {
+  const { theme } = app;
+  const stone = shapeSvg(theme.shapes[1].d, theme.glaze[1], theme.shapes[1].detail);
+  const card = (times: string, result: string, label: string) =>
+    h('div', { role: 'img', 'aria-label': label, html: `${icon.tap}<span>${times}</span>${result}` });
+  return h('div', { class: 'gestures' }, card('1×', icon.cross, t.tapCross), card('2×', stone, t.tapStone));
+}
+
 export function rulePictures(app: App): HTMLElement {
   const { theme } = app;
   const S = 100;
@@ -68,7 +77,7 @@ export function rulesDialog(app: App, onclose?: () => void): void {
   const pics = rulePictures(app);
   pics.classList.add('with-text');
   [...pics.children].forEach((f) => f.append(h('figcaption', {}, f.getAttribute('aria-label')!)));
-  dialog('', t.rules, [pics], { onclose, closeLabel: t.close });
+  dialog('', t.rules, [pics, gestures(app)], { onclose, closeLabel: t.close });
 }
 
 export function statsDialog(app: App): void {

@@ -55,6 +55,8 @@ export class BoardView {
   private dim = 0;
   private lastOverlay: Overlay | null = null;
   private beacon: number | null = null;
+  private beaconTaps = 1;
+  private beaconAt = 0;
   private held = new Set<number>();
   private raf = 0;
   private last = 0;
@@ -146,8 +148,10 @@ export class BoardView {
     if (o) this.lastOverlay = o;
     this.wake();
   }
-  setBeacon(cell: number | null): void {
+  setBeacon(cell: number | null, taps = 1): void {
     this.beacon = cell;
+    this.beaconTaps = taps;
+    this.beaconAt = this.clock;
     this.wake();
   }
   burst(cell: number, count: number, power = 1): void {
@@ -350,14 +354,20 @@ export class BoardView {
     }
     if (this.beacon !== null) {
       const { x, y } = this.center(this.beacon);
-      const phase = reduced.matches ? 0.3 : (this.clock * 0.8) % 1;
-      for (const ph of [phase, (phase + 0.5) % 1]) {
+      const now = reduced.matches ? 0.75 : (this.clock - this.beaconAt) % 2;
+      let down = 0;
+      for (let k = 0; k < this.beaconTaps; k++) {
+        const since = now - 0.4 - k * 0.3;
+        down = Math.max(down, 1 - Math.abs(since) / 0.13);
+        const ph = since / 0.6;
+        if (ph < 0 || ph > 1) continue;
         g.lineWidth = cell * 0.09;
         g.strokeStyle = alpha('#ffffff', 0.95 * (1 - ph));
         g.beginPath();
-        g.arc(x, y, cell * (0.2 + 0.36 * ph), 0, 7);
+        g.arc(x, y, cell * (0.14 + 0.36 * ph), 0, 7);
         g.stroke();
       }
+      this.drawFinger(x, y, cell * (1.12 - 0.12 * down), cell * 0.1 * (1 - down));
       live ||= !reduced.matches;
     }
     if (this.cursor !== null) {
@@ -370,6 +380,26 @@ export class BoardView {
     }
     if (this.particles.draw(g, dt)) live = true;
     if (live && !this.raf) this.raf = requestAnimationFrame((n) => this.frame(n));
+  }
+
+  /** A pointing hand with its fingertip on (x, y). */
+  private drawFinger(x: number, y: number, size: number, lift: number): void {
+    const g = this.g;
+    g.save();
+    g.translate(x + lift, y + lift);
+    g.rotate(-0.35);
+    g.scale(size / 100, size / 100);
+    const hand = new Path2D();
+    hand.roundRect(-11, -8, 22, 74, 11);
+    hand.roundRect(-11, 34, 62, 50, 20);
+    hand.roundRect(-30, 40, 40, 22, 11);
+    g.lineJoin = 'round';
+    g.lineWidth = 12;
+    g.strokeStyle = '#1d2b33';
+    g.stroke(hand);
+    g.fillStyle = '#ffffff';
+    g.fill(hand);
+    g.restore();
   }
 
   private drawStone(i: number, dt: number): boolean {

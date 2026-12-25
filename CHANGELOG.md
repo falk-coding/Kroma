@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 1.2.0 – 2026-12-25
+
+- **Ett tryck kryssar, dubbeltryck lägger stenen.** Verktygsväljaren är borta. Långtryck och högerklick lägger också en sten
+- Ett finger på brädet visar trycken på bana 1 och 2, och de finns med under Regler
+- Ett tryck nära en rutas kant räknas inte längre som ett drag
+
 ## 1.1.0 – 2026-12-25
 
 Efter första speltestet.

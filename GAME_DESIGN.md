@@ -58,15 +58,16 @@ En sten som syns krocka med en annan studsar bara tillbaka: feltryck kostar aldr
 **Stjärnor:** 3 utan fel och ledtrådar, minus en för varje, lägst 1.
 
 ## Inmatning
-- Verktyg **Sten** eller **Kryss**. Högerklick eller långtryck gör det andra verktygets handling.
-- Dra för att kryssa flera rutor. Dubbeltryck lägger alltid en sten.
+- Ett tryck kryssar rutan, ett till tar bort krysset. **Dubbeltryck lägger en sten.** Långtryck eller högerklick gör samma sak.
+- Krysset kommer direkt, utan väntan på ett eventuellt andra tryck. Kommer det byts krysset mot stenen, och Ångra backar båda på en gång.
+- Dra för att kryssa flera rutor.
 - **Autokryss** (på från start): en lagd sten sveper ut kryss över allt den utesluter. Det sparar rutinarbete och är
   samtidigt själva handledningen, eftersom reglerna syns i rörelsen.
 - Tangentbord: pilar, Mellanslag/Enter = sten, X = kryss, Z = ångra, H = ledtråd, Esc = paus.
 
 ## Handledning
-Bana 1 (4×4): en puls visar nästa ruta och tre små bilder visar reglerna. Bana 2 öppnar med rutor som måste uteslutas: pulsen pekar
-först på kryssverktyget, sedan på rutan. Inga ord.
+Bana 1 (4×4): ett finger dubbeltrycker på nästa ruta och tre små bilder visar reglerna. Bana 2 öppnar med rutor som måste uteslutas:
+fingret trycker en gång för kryss och två för sten. Inga ord.
 
 ## Ekonomi
 - 5 ledtrådar från start, +1 var femte ny bana i Resan. Slut → se en annons för en till.

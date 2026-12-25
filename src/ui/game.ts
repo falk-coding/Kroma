@@ -3,15 +3,14 @@ import { applyHint, getHint, type Hint } from '../game/hints.ts';
 import { journeyPuzzle } from '../game/journey.ts';
 import { recordWin, type Mode, type Progress } from '../game/progress.ts';
 import { unitCells, type Puzzle, type Unit } from '../game/rules.ts';
-import { CROSS, Session } from '../game/session.ts';
+import { CROSS, Session, STONE } from '../game/session.ts';
 import { BLEED, BoardView } from '../render/board.ts';
-import { shapeSvg } from '../render/stone.ts';
 import { THEMES } from '../render/themes.ts';
 import type { App, Screen } from './app.ts';
-import { button, dialog, h, icon, say, segmented, stars, toast } from './dom.ts';
+import { button, dialog, h, icon, say, stars, toast } from './dom.ts';
 import { clock, t } from './i18n.ts';
 import { dailyScreen, zenPuzzle, zenScreen } from './modes.ts';
-import { proDialog, rulePictures, rulesDialog, settingsDialog } from './sheets.ts';
+import { gestures, proDialog, rulePictures, rulesDialog, settingsDialog } from './sheets.ts';
 
 interface Round {
   mode: Mode;
@@ -42,7 +41,7 @@ export function playZen(app: App): void {
   }));
 }
 
-const LONG_PRESS = 380;
+const LONG_PRESS = 450;
 const DOUBLE_TAP = 320;
 const HOP = 0.1;
 
@@ -60,11 +59,11 @@ function gameScreen(app: App, round: Round): Screen {
   view.show(puzzle);
   const formOf = (region: number) => t.forms[app.theme.shapes[view.look[region]].id];
 
-  let tool = tutorial ? 'stone' : settings.tool;
   let paused = false;
   let finished = false;
   let hint: Hint | null = null;
   let paidFor = '';
+  let lastTap = { cell: -1, at: 0, changed: false, placed: false };
   let destroyed = false;
 
   // ---- Layout
@@ -74,17 +73,8 @@ function gameScreen(app: App, round: Round): Screen {
   const hintBtn = button('round big', '', () => void askHint(), { icon: icon.hint, aria: t.hint });
   const badge = h('span', { class: 'badge' });
   hintBtn.append(badge);
-  const glyph = view.look[0];
-  const stoneIcon = shapeSvg(app.theme.shapes[glyph].d, app.theme.glaze[glyph], app.theme.shapes[glyph].detail);
-  const toolPick = segmented(t.tool, [{ value: 'stone', label: t.stone, icon: stoneIcon }, { value: 'cross', label: t.cross, icon: icon.cross }], tool, (v) => {
-    tool = v;
-    if (!tutorial) settings.tool = v;
-    app.applySettings();
-    sound.ui();
-    guide();
-  }, 'tools-pick');
-  // Level 1 is only stones. Level 2 adds the cross.
-  const tools = tutorial === 1 ? rulePictures(app) : h('div', { class: 'tools' }, !tutorial && undoBtn, toolPick, !tutorial && hintBtn);
+  // Level 1 shows the rules, level 2 the two gestures. After that only the buttons you need.
+  const tools = tutorial === 1 ? rulePictures(app) : tutorial === 2 ? gestures(app) : h('div', { class: 'tools' }, undoBtn, hintBtn);
   const dock = h('div', { class: 'dock' }, tools);
   const el = h(
     'main',
@@ -119,20 +109,17 @@ function gameScreen(app: App, round: Round): Screen {
     app.saveProgress();
   };
 
-  // ---- Tutorial: a pulse on the next logical cell or on the tool it needs. No words.
+  // ---- Tutorial: a finger taps the next logical cell, once for a cross and twice for a stone. No words.
   let idle = 0;
-  const toolButton = (v: 'stone' | 'cross') => toolPick.children[v === 'stone' ? 0 : 1];
   const guide = () => {
     clearTimeout(idle);
     view.setBeacon(null);
-    for (const b of toolPick.children) b.classList.remove('pulse');
     if (!tutorial || finished) return;
     idle = window.setTimeout(() => {
       const step = getHint(s);
       if (!step) return;
-      const want = step.kind === 'eliminate' || step.kind === 'wrong-cross' ? 'cross' : 'stone';
-      if (tutorial === 2 && tool !== want) toolButton(want).classList.add('pulse');
-      else view.setBeacon(step.kind === 'eliminate' ? step.cells[0] : step.cell);
+      if (step.kind === 'eliminate') view.setBeacon(step.cells[0], 1);
+      else view.setBeacon(step.cell, 2);
     }, 700);
   };
 
@@ -188,16 +175,43 @@ function gameScreen(app: App, round: Round): Screen {
     }
   }
 
-  function toggleCross(cell: number): void {
-    if (blocked()) return;
+  /** Returns true if the board changed. */
+  function toggleCross(cell: number): boolean {
+    if (blocked()) return false;
     const on = s.marks[cell] !== CROSS;
-    if (!s.cross([cell], on).length) return view.nudge(cell);
+    if (!s.cross([cell], on).length) {
+      view.nudge(cell);
+      return false;
+    }
     if (on) sound.cross();
     else sound.erase();
     changed();
+    return true;
+  }
+
+  /**
+   * One tap crosses out, at once. A second tap on the same cell takes that back and places a stone instead,
+   * so a double tap is one single move to undo.
+   */
+  function tap(cell: number): void {
+    const now = performance.now();
+    const quick = lastTap.cell === cell && now - lastTap.at < DOUBLE_TAP;
+    if (quick && lastTap.placed) return; // a stray third tap
+    if (quick) {
+      if (lastTap.changed) s.undo();
+      lastTap = { cell, at: now, changed: false, placed: true };
+      return place(cell);
+    }
+    // In zen a stone can be lifted again
+    if (s.marks[cell] === STONE && s.maxLives === null) {
+      lastTap = { cell, at: now, changed: false, placed: true };
+      return place(cell);
+    }
+    lastTap = { cell, at: now, changed: toggleCross(cell), placed: false };
   }
 
   function undo(): void {
+    lastTap.cell = -1;
     if (blocked() || !s.undo()) return;
     sound.erase();
     changed();
@@ -211,12 +225,8 @@ function gameScreen(app: App, round: Round): Screen {
 
   const blocked = () => finished || paused || hint !== null || s.failed;
 
-  // ---- Pointer: tap, double tap, long press, right click, drag to cross
-  let press: { id: number; cell: number; last: number; alt: boolean; paint: boolean | null; done: boolean; timer: number } | null = null;
-  let lastTap = { cell: -1, at: 0 };
-
-  const act = (cell: number, which: 'stone' | 'cross') => (which === 'stone' ? place(cell) : toggleCross(cell));
-  const other = () => (tool === 'stone' ? 'cross' : 'stone');
+  // ---- Pointer: tap or drag to cross; double tap, long press or right click for a stone
+  let press: { id: number; x: number; y: number; cell: number; last: number; alt: boolean; paint: boolean | null; done: boolean; timer: number } | null = null;
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
@@ -229,12 +239,12 @@ function gameScreen(app: App, round: Round): Screen {
     } catch {
       /* synthetic pointers have nothing to capture */
     }
-    const p = (press = { id: e.pointerId, cell, last: cell, alt: e.button === 2, paint: null as boolean | null, done: false as boolean, timer: 0 });
+    const p = (press = { id: e.pointerId, x: e.clientX, y: e.clientY, cell, last: cell, alt: e.button === 2, paint: null as boolean | null, done: false as boolean, timer: 0 });
     if (e.pointerType !== 'mouse')
       p.timer = window.setTimeout(() => {
         if (press !== p || p.paint !== null) return;
         p.done = true;
-        act(cell, other());
+        place(cell);
         app.buzz(18);
       }, LONG_PRESS);
   });
@@ -244,6 +254,9 @@ function gameScreen(app: App, round: Round): Screen {
     const cell = view.hit(e.clientX, e.clientY);
     if (cell === null || cell === p.last) return;
     if (p.paint === null) {
+      // A tap close to an edge may slip into the next cell
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) return;
+      lastTap.cell = -1;
       clearTimeout(p.timer);
       p.paint = s.marks[p.cell] !== CROSS;
       s.beginGroup();
@@ -263,11 +276,8 @@ function gameScreen(app: App, round: Round): Screen {
       return;
     }
     if (p.done || e.type === 'pointercancel') return;
-    if (p.alt) return act(p.cell, other());
-    const now = performance.now();
-    const double = lastTap.cell === p.cell && now - lastTap.at < DOUBLE_TAP;
-    lastTap = { cell: double ? -1 : p.cell, at: now };
-    act(p.cell, double && tool === 'cross' ? 'stone' : tool);
+    if (p.alt) return place(p.cell);
+    tap(p.cell);
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
