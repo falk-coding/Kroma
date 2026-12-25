@@ -1,5 +1,11 @@
 # Ändringslogg
 
+## 1.5.0 – 2026-12-25
+
+- **Spelet heter nu piqi-niqi** (gemener och bindestreck). Det förra namnet var upptaget i App Store
+- Ny ordbild på titelskärmen: nio lerplattor som går att spela på
+- App-id `se.ijoli.piqiniqi`. Ny nyckel för sparat läge och för dagens pussel: gjort före lansering, ändra aldrig mer
+
 ## 1.4.0 – 2026-12-25
 
 - **300 nya, svårare banor** (201–500) i vågor: stigning, en lugnare bana och ett 10×10-bräde var tionde bana

@@ -1,6 +1,6 @@
 /** JSON in localStorage. Falls back to memory when storage is blocked (private mode, sandboxed iframes). */
 const memory = new Map<string, string>();
-const PREFIX = 'kroma:';
+const PREFIX = 'piqi-niqi:';
 
 export function load<T extends object>(key: string, defaults: T): T {
   let raw: string | null;

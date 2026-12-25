@@ -1,4 +1,4 @@
-# Kroma
+# piqi-niqi
 
 Mysigt logikpussel om färg och form. En sten i varje rad, kolumn och fält, och inga stenar får röra varandra.
 TypeScript, Vite och Canvas. Inga ramverk, inga bild- eller ljudfiler. Svenska och engelska.
@@ -40,7 +40,7 @@ dagspussel. Ett test slår larm om det händer.
 
 ### itch.io
 1. `npm run build`
-2. `cd dist && zip -r ../kroma.zip .` (`index.html` ska ligga överst i zip-filen)
+2. `cd dist && zip -r ../piqi-niqi.zip .` (`index.html` ska ligga överst i zip-filen)
 3. Nytt projekt → *Kind of project: HTML* → ladda upp → bocka i *This file will be played in the browser*.
 4. Storlek 1000×720, bocka i *Mobile friendly* och *Fullscreen button*.
 
@@ -54,7 +54,7 @@ Portalen tillåter normalt inte egna betallänkar, därför är Pro dolt i det b
 ### Mobilapp (Capacitor)
 ```bash
 npm i @capacitor/core && npm i -D @capacitor/cli
-npx cap init Kroma se.dindoman.kroma --web-dir dist
+npx cap init piqi-niqi se.ijoli.piqiniqi --web-dir dist
 npm i @capacitor/ios @capacitor/android
 npm run build && npx cap add ios && npx cap add android && npx cap sync
 npx cap open ios

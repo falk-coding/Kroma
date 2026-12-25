@@ -154,7 +154,7 @@ export class Sound {
   }
   letter(i: number): void {
     this.knock(1500, 0.05, 0.2);
-    this.pluck(this.note(i * 2 + 2), 0, 0.24);
+    this.pluck(this.note((i % 5) * 2 + 2), 0, 0.24);
   }
   ui(): void {
     this.knock(1100, 0.05, 0.18);

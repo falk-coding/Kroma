@@ -40,7 +40,7 @@ export function titleScreen(app: App): Screen {
     'main',
     { class: 'title' },
     canvas,
-    h('h1', { class: 'sr' }, 'Kroma'),
+    h('h1', { class: 'sr' }, 'piqi-niqi'),
     mark,
     h(
       'nav',

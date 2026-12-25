@@ -1,10 +1,10 @@
 {
-  "name": "kroma",
-  "version": "1.4.0",
+  "name": "piqi-niqi",
+  "version": "1.5.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "Kroma: a cosy logic puzzle about colour and form.",
+  "description": "piqi-niqi: a cosy logic puzzle about colour and form.",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",

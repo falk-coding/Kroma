@@ -141,7 +141,7 @@ export function proDialog(app: App): void {
   } }, key, h('button', { class: 'btn', type: 'submit' }, t.activate), err);
   form.hidden = true;
   const { theme } = app;
-  dialog('pro', 'Kroma Pro', [
+  dialog('pro', 'piqi-niqi Pro', [
     h('div', { class: 'pro-stones', html: [3, 1, 2, 0, 4].map((i) => shapeSvg(theme.shapes[i].d, theme.glaze[i])).join('') }),
     h('ul', {}, ...t.proPoints.map((p) => h('li', {}, p))),
     h('div', { class: 'actions' },
