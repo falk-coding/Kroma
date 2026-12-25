@@ -53,7 +53,11 @@ async function solve(page, p) {
     await tapCell(page, p.size, c);
     await page.waitForTimeout(60);
   }
-  await page.locator('.win').waitFor({ timeout: 6000 });
+  await page.locator('.win').waitFor({ timeout: 6000 }).catch(async (e) => {
+    if (out) await page.screenshot({ path: `${out}/stuck.png` });
+    const saved = Object.values((await progress(page)).sessions ?? {})[0];
+    throw new Error(`not solved: ${saved?.marks} want ${cells(p)} dialogs ${await page.locator('dialog[open]').count()} ${e.message}`);
+  });
 }
 
 async function firstRun() {
@@ -105,6 +109,7 @@ async function firstRun() {
   await shot('rules');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
+  await page.locator('.game:not(.veiled)').waitFor(); // the board is locked while it is blurred
   await solve(page, p3);
   check((await progress(page)).stars.length === 3, 'three levels finished');
   await ctx.close();
