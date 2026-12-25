@@ -13,7 +13,6 @@ export interface Settings {
   sound: boolean;
   music: boolean;
   haptics: boolean;
-  autoCross: boolean;
   bold: boolean;
   lang: Lang | '';
   theme: ThemeId | '';
@@ -50,7 +49,7 @@ export class App {
   private constructor(root: HTMLElement) {
     this.root = root;
     this.settings = load<Settings>('settings', {
-      sound: true, music: true, haptics: true, autoCross: true, bold: false, lang: '', theme: '',
+      sound: true, music: true, haptics: true, bold: false, lang: '', theme: '',
     });
     if (!Number.isFinite(this.progress.hintTokens)) this.progress.hintTokens = START_HINTS;
     this.pro = new EntitlementService(createShop(import.meta.env));

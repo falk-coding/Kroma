@@ -65,8 +65,8 @@ Varje slutledning ger poäng efter hur svår den är (1, 3, 8 eller 14). Summan 
 - Ett tryck kryssar rutan, ett till tar bort krysset. **Dubbeltryck lägger en sten.** Långtryck eller högerklick gör samma sak.
 - Krysset kommer direkt, utan väntan på ett eventuellt andra tryck. Kommer det byts krysset mot stenen, och Ångra backar båda på en gång.
 - Dra för att kryssa flera rutor.
-- **Autokryss** (på från start): en lagd sten sveper ut kryss över allt den utesluter. Det sparar rutinarbete och är
-  samtidigt själva handledningen, eftersom reglerna syns i rörelsen.
+- **Inga automatiska kryss.** Spelaren kryssar själv, det är halva spelet. Bara medan en ledtråd visas syns det stenarna utesluter,
+  annars går "bara en ruta kvar" inte att förstå.
 - Tangentbord: pilar, Mellanslag/Enter = sten, X = kryss, Z = ångra, H = ledtråd, Esc = paus.
 
 ## Handledning

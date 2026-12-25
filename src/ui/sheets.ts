@@ -4,7 +4,7 @@ import type { App, Settings } from './app.ts';
 import { button, dialog, h, icon, segmented, toast } from './dom.ts';
 import { clock, lang, t } from './i18n.ts';
 
-function toggle(app: App, key: 'sound' | 'music' | 'haptics' | 'autoCross' | 'bold', label: string): HTMLElement {
+function toggle(app: App, key: 'sound' | 'music' | 'haptics' | 'bold', label: string): HTMLElement {
   const input = h('input', { type: 'checkbox', role: 'switch' });
   input.checked = app.settings[key];
   input.onchange = () => {
@@ -21,7 +21,6 @@ export function settingsDialog(app: App, onclose?: () => void): void {
     toggle(app, 'sound', t.sound),
     toggle(app, 'music', t.music),
     'vibrate' in navigator && toggle(app, 'haptics', t.haptics),
-    toggle(app, 'autoCross', t.autoCross),
     toggle(app, 'bold', t.bold),
     h('div', { class: 'toggle' }, h('span', {}, t.language),
       segmented(t.language, [{ value: 'sv', label: 'Svenska' }, { value: 'en', label: 'English' }], lang, (l) => {

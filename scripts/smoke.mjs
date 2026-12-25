@@ -96,6 +96,12 @@ async function firstRun() {
   // A wrong stone costs a life
   const { Session } = await import('../src/game/session.ts');
   const s = new Session(p3, { lives: 3, autoCross: true }, (await progress(page)).sessions['j:3']);
+  const seen = p3.regions.findIndex((_, c) => s.shown(c) === 'auto');
+  if (seen >= 0) {
+    await tapCell(page, 5, seen);
+    check((await progress(page)).sessions['j:3'].marks[seen] === '1', 'cells seen by a stone are left for the player to cross');
+    await shot('manual');
+  }
   const wrong = p3.regions.findIndex((_, c) => s.shown(c) === 'empty' && !s.isSolution(c));
   if (wrong >= 0) {
     await tapCell(page, 5, wrong);

@@ -51,7 +51,7 @@ function gameScreen(app: App, round: Round): Screen {
   const { progress, settings, sound } = app;
   const n = puzzle.size;
   const tutorial = round.level !== undefined && round.level <= 2 ? round.level : 0;
-  const s = new Session(puzzle, { lives: mode === 'zen' ? null : 3, autoCross: settings.autoCross || !!tutorial, forgiving: !!tutorial }, progress.sessions[round.key]);
+  const s = new Session(puzzle, { lives: mode === 'zen' ? null : 3, autoCross: false, forgiving: !!tutorial }, progress.sessions[round.key]);
 
   const canvas = h('canvas', { class: 'board', tabindex: '0', role: 'application', 'aria-label': t.board(n) });
   const view = new BoardView(canvas, app.theme, BLEED);
@@ -345,6 +345,7 @@ function gameScreen(app: App, round: Round): Screen {
       paidFor = position;
     }
     hint = found;
+    s.autoCross = true; // while explaining, show what the stones rule out, or "only one cell left" makes no sense
     sound.hint();
     const [text, focus] = explain(found);
     const target = found.kind === 'eliminate' ? found.cells : [found.cell];
@@ -366,8 +367,10 @@ function gameScreen(app: App, round: Round): Screen {
 
   function closeHint(): void {
     hint = null;
+    s.autoCross = false;
     view.setOverlay(null);
     dock.replaceChildren(tools);
+    sync();
   }
 
   function explain(x: Hint): [text: string, focus: number[]] {
@@ -568,7 +571,6 @@ function gameScreen(app: App, round: Round): Screen {
     },
     refresh() {
       view.setTheme(app.theme, settings.bold);
-      s.autoCross = settings.autoCross || !!tutorial;
       sync();
     },
     onHide: persist,

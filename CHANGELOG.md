@@ -1,5 +1,9 @@
 # Ändringslogg
 
+## 1.5.0 – 2026-12-25
+
+- **Inga automatiska kryss.** Du kryssar själv, och inställningen är borta. Medan en ledtråd visas syns det stenarna utesluter
+
 ## 1.4.0 – 2026-12-25
 
 - **300 nya, svårare banor** (201–500) i vågor: stigning, en lugnare bana och ett 10×10-bräde var tionde bana
